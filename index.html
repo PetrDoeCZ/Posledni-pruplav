@@ -67,12 +67,12 @@ aside{display:flex;flex-direction:column;gap:10px;padding:10px 12px;background:v
 const TD=(()=>{
 const W=1280,H=720,LAST=20;
 const TOWERS={
- delo:{n:'Dělo',hp:130,cost:100,up:[90,190,380],unlock:1,range:[135,147,160,176],dmg:[20,38,72,130],rate:[1.1,1.2,1.35,1.5],d:'Spolehlivá střelba na lodě na hladině. Letadlům ubírá jen polovinu.'},
- kulomet:{n:'Kulomet',hp:120,cost:110,up:[100,200,400],unlock:2,range:[110,118,127,138],dmg:[5,9,16,28],rate:[7,8,9,10],d:'Kosí rychlé čluny a nejlépe sestřeluje letadla. Zbraně ve svém dosahu chrání před záškodníky.'},
- mraz:{n:'Mrazicí věž',hp:140,cost:150,up:[120,220,360],unlock:3,range:[100,110,122,135],dmg:[2,5,10,18],rate:[1,1,1,1],slow:[.35,.43,.51,.58],d:'Zpomaluje vše v dosahu. Od 3. úrovně donutí ponorky vynořit se.'},
- pumy:{n:'Hlubinné pumy',hp:130,cost:120,up:[110,220,420],unlock:5,range:[125,135,147,160],dmg:[64,120,220,400],rate:[.75,.8,.9,1],splash:[44,48,54,62],d:'Ničí jen ponorky, a to i pod hladinou. Lodě nezasáhne.'},
- mozdir:{n:'Moždíř',hp:150,cost:280,up:[240,440,800],unlock:7,range:[235,250,270,295],min:75,dmg:[60,115,210,380],rate:[.42,.46,.5,.56],splash:[54,60,68,78],d:'Plošný výbuch na velkou dálku. Nablízko nestřílí.'},
- dron:{n:'Odpalovač dronů',hp:170,cost:560,up:[480,850,1500],unlock:11,range:[260,280,300,330],dmg:[230,420,750,1330],rate:[.5,.55,.6,.66],splash:[36,40,44,50],d:'Drony si samy hledají lodě a útočí shora, kde pancíř nechrání. Na letadla neútočí.'}};
+ delo:{n:'Dělo',hp:130,cost:100,up:[90,190,380],unlock:1,range:[151,163,176,192],dmg:[20,38,72,130],rate:[1.1,1.2,1.35,1.5],d:'Spolehlivá střelba na lodě na hladině. Letadlům ubírá jen polovinu.'},
+ kulomet:{n:'Kulomet',hp:120,cost:110,up:[100,200,400],unlock:2,range:[125,133,142,153],dmg:[5,9,16,28],rate:[7,8,9,10],d:'Kosí rychlé čluny a nejlépe sestřeluje letadla. Zbraně ve svém dosahu chrání před záškodníky.'},
+ mraz:{n:'Mrazicí věž',hp:140,cost:150,up:[120,220,360],unlock:3,range:[116,126,138,151],dmg:[2,5,10,18],rate:[1,1,1,1],slow:[.35,.43,.51,.58],d:'Zpomaluje vše v dosahu. Od 3. úrovně donutí ponorky vynořit se.'},
+ pumy:{n:'Hlubinné pumy',hp:130,cost:120,up:[110,220,420],unlock:5,range:[141,151,163,176],dmg:[64,120,220,400],rate:[.75,.8,.9,1],splash:[44,48,54,62],d:'Ničí jen ponorky, a to i pod hladinou. Lodě nezasáhne.'},
+ mozdir:{n:'Moždíř',hp:150,cost:280,up:[240,440,800],unlock:7,range:[248,263,283,308],min:75,dmg:[60,115,210,380],rate:[.42,.46,.5,.56],splash:[54,60,68,78],d:'Plošný výbuch na velkou dálku. Nablízko nestřílí.'},
+ dron:{n:'Odpalovač dronů',hp:170,cost:380,up:[320,560,980],unlock:11,range:[272,292,312,342],dmg:[130,235,420,740],rate:[.5,.55,.6,.66],splash:[36,40,44,50],d:'Drony si samy hledají lehké a rychlé lodě. Na silný pancíř téměř nestačí a na letadla neútočí.'}};
 const FOES={
  clun:{n:'Člun',hp:32,v:86,arm:0,gold:6,life:1,L:30,B:11,d:'Rychlý, ale křehký.'},
  plachta:{n:'Plachetnice',hp:75,v:56,arm:0,gold:9,life:1,L:42,B:13,d:'Pomalejší a pevnější.'},
@@ -86,29 +86,29 @@ const FOES={
  bitva:{n:'Bitevní loď',hp:4600,v:27,arm:14,gold:300,life:15,L:126,B:26,boss:1,d:'Nejtěžší loď. Mráz na ni působí jen napůl.'},
  sabot:{n:'Sabotážní loď',hp:147,v:132,arm:5.6,cold:.5,gold:24,life:1,L:34,B:10,d:'Extra rychlá a obrněná. Vysadí záškodníky, kteří zničí zbraň nekrytou kulometem.'},
  zaskodnik:{n:'Záškodník',arm:0,gold:2,life:0,L:9,B:9,man:1},
- letoun:{n:'Letadlo',hp:34,v:150,arm:0,gold:5,life:0,L:18,B:14,plane:1,d:'Shazuje bomby na zbraně.'}};
+ letoun:{n:'Letadlo',hp:44,v:150,arm:0,gold:5,life:0,L:18,B:14,plane:1,d:'Každá bomba vezme zbrani aspoň polovinu zdraví.'}};
 const AA={kulomet:1,delo:.5},CARRIER={every:5.5,max:4,bombs:2,dmg:34},CREW={n:3,hp:14,raft:44,run:25,plant:3.5};
 // [typ, počet, rozestup v s, začátek v s]
 const WAVES=[[['clun',8,1.6,0]],[['clun',14,.9,0]],[['plachta',8,1.5,0],['clun',6,.8,8]],[['plachta',14,1.1,0]],
 [['korveta',5,2.2,0],['clun',12,.6,6]],[['ponorka',4,3.2,0],['plachta',9,1.1,4]],[['korveta',9,1.6,0],['plachta',10,.9,6],['sabot',1,1,8]],[['ponorka',9,1.6,0],['clun',18,.5,5]],
 [['oprav',2,8,3],['korveta',13,1.2,0],['sabot',2,7,6]],[['letadlo',1,1,0],['korveta',8,1.5,6]],[['torpedo',8,1.8,0],['sabot',2,5,5]],[['obrnenec',7,2.6,0],['oprav',2,8,4]],
-[['ponorka',18,.9,0],['torpedo',5,2,8],['sabot',3,5,3]],[['torpedo',12,1.2,0],['korveta',16,.8,4]],[['atom',3,5,0],['ponorka',8,1.5,4]],[['obrnenec',13,1.8,0],['oprav',4,5,3],['sabot',4,5,6]],
-[['torpedo',20,.8,0],['clun',30,.3,8],['sabot',4,3,4]],[['atom',10,1.8,0],['letadlo',1,1,5]],[['obrnenec',13,1.5,0],['torpedo',14,1.1,5],['oprav',4,5,3],['sabot',4,5,8]],[['bitva',1,1,0],['atom',7,2.4,6],['torpedo',14,1.2,10],['letadlo',1,1,14],['sabot',4,5,5]]];
-const DIFF={lehka:{n:'Klidná',pts:1,hp:.75,money:340,lives:30},stredni:{n:'Střední',pts:1.5,hp:.96,money:280,lives:20},tezka:{n:'Bouře',pts:2,hp:1.1,money:280,lives:12}};
+[['ponorka',18,.9,0],['torpedo',5,2,8],['sabot',3,5,3]],[['torpedo',12,1.2,0],['korveta',16,1.1,4]],[['atom',3,5,0],['ponorka',8,1.5,4]],[['obrnenec',13,2.3,0],['oprav',4,5,3],['sabot',4,5,6]],
+[['torpedo',20,1.1,0],['clun',30,.46,8],['sabot',4,3,4]],[['atom',10,1.8,0],['letadlo',1,1,5]],[['obrnenec',13,2.3,0],['torpedo',14,1.3,5],['oprav',4,5,3],['sabot',4,5,8]],[['bitva',1,1,0],['atom',7,2.4,6],['torpedo',14,1.2,10],['letadlo',1,1,14],['sabot',4,5,5]]];
+const DIFF={lehka:{n:'Klidná',pts:1,hp:.69,money:340,lives:30},stredni:{n:'Střední',pts:1.5,hp:.87,money:280,lives:20},tezka:{n:'Bouře',pts:2,hp:1.0,money:280,lives:12}};
 function waveDef(w){if(w<=LAST)return WAVES[w-1];const k=w-LAST,m=1+k*.12,o=[['obrnenec','oprav','torpedo'],['atom','ponorka','letadlo'],['torpedo','clun','sabot'],['bitva','atom','obrnenec']][k%4];
- return o.map((t,i)=>[t,FOES[t].boss?1+(k>>2):Math.round((t==='clun'?26:t==='oprav'?4:t==='sabot'?5:12)*m),FOES[t].boss?5:1.2/m,i*4])}
+ return o.map((t,i)=>[t,FOES[t].boss?1+(k>>2):Math.round((t==='clun'?26:t==='oprav'?4:t==='sabot'?5:12)*m),FOES[t].boss?5:Math.max(1.2/m,(FOES[t].L+9)/FOES[t].v),i*4])}
 const hpMul=(S,w)=>DIFF[S.diff].hp*Math.pow(1.068,w-1)*Math.pow(1.05,Math.max(0,Math.min(w,LAST)-10))*(w>LAST?Math.pow(1.07,w-LAST):1)*(LEN/3140);
 
 // Trasa: hladká křivka přes body, vzorek po 4 px. Mapa 0 je původní průplav, jiné číslo je semínko náhodného.
-const P0=[[-220,60],[-60,84],[140,124],[330,115],[475,205],[430,345],[255,395],[165,505],[270,612],[470,605],[600,500],[640,330],[720,175],[890,125],[1035,205],[1010,345],[880,425],[845,545],[955,632],[1110,628],[1340,590],[1500,585]];
+const P0=[[-220,60],[-60,84],[140,124],[330,115],[472,195],[432,335],[255,395],[152,510],[262,622],[470,612],[612,500],[660,330],[745,170],[900,122],[1040,195],[1022,335],[900,425],[868,545],[968,636],[1110,628],[1340,590],[1500,585]];
 let px,py,hw,bend,N,LEN,BLOCK,EXIT,map=-1;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // Na obou koncích se koryto nálevkovitě otevírá do moře, sea je šířka navíc u kraje mapy.
-function curve(P,ph,Q=200,sea=245){px=[];py=[];hw=[];let ax=P[1][0],ay=P[1][1],acc=0;px.push(ax);py.push(ay);
+function curve(P,ph,Q=200,sea=212){px=[];py=[];hw=[];let ax=P[1][0],ay=P[1][1],acc=0;px.push(ax);py.push(ay);
  for(let i=1;i<P.length-2;i++)for(let j=1;j<=Q;j++){const t=j/Q,q=k=>{const[a,b,c,d]=[P[i-1][k],P[i][k],P[i+1][k],P[i+2][k]];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)};
   const x=q(0),y=q(1);acc+=Math.hypot(x-ax,y-ay);ax=x;ay=y;if(acc>=4){acc-=4;px.push(x);py.push(y)}}
- if(Q<200)for(let k=0;k<2;k++)soften();
- N=px.length;LEN=(N-1)*4;for(let i=0;i<N;i++){const s=i*4;hw.push(57+4*Math.sin(s*.021+ph)+3*Math.sin(s*.047+2+ph)+sea*(Math.max(0,1-s/370)**1.8+Math.max(0,1-(LEN-s)/370)**1.8))}
+ for(let k=0;k<(Q<200?4:2);k++)soften();
+ N=px.length;LEN=(N-1)*4;for(let i=0;i<N;i++){const s=i*4;hw.push(74+4*Math.sin(s*.021+ph)+3*Math.sin(s*.047+2+ph)+sea*(Math.max(0,1-s/370)**1.8+Math.max(0,1-(LEN-s)/370)**1.8))}
  bend=[];for(let i=0;i<N;i++){const a=pos(Math.max(0,i*4-24)).a,b=pos(Math.min(LEN-4,i*4+24)).a,t=b-a;bend.push(Math.atan2(Math.sin(t),Math.cos(t))/48)}}
 // Zakulatí rohy klouzavým průměrem a znovu rozdělí po 4 px.
 function soften(){for(const A of[px,py]){const n=A.length,S=[0];for(let i=0;i<n;i++)S.push(S[i]+A[i]);for(let i=0;i<n;i++){const w=Math.min(13,i,n-1-i);A[i]=(S[i+w+1]-S[i-w])/(2*w+1)}}
@@ -122,10 +122,12 @@ function shape(out,R,m){const n=out.length,X=[115,370,625,880,1135],Y=[128,362,5
  p=out.map(q=>[X[q[0]]+(R()-.5)*70*m,Y[q[1]]+(R()-.5)*50*m]);
  const z=[];p.forEach((q,i)=>{if(i&&i<n-1){const o=p[i-1],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy),k=(R()<.5?-1:1)*(.35+R()*.65)*62*m;z.push([(o[0]+q[0])/2-dy/l*k,(o[1]+q[1])/2+dx/l*k])}z.push(q)});
  return[[-190,p[0][1]],[-60,p[0][1]+(R()-.5)*20],...z,[1340,p[n-1][1]+(R()-.5)*20],[1470,p[n-1][1]]]}
-function valid(){if(LEN<2500||LEN>3500)return false;for(let i=0;i<N;i+=2){if(Math.abs(bend[i])>1/46)return false;if(i>50&&i<N-66&&(px[i]<76||px[i]>W-76||py[i]<70||py[i]>H-70))return false}
+function valid(){if(LEN<2500||LEN>3500)return false;for(let i=0;i<N;i+=2){if(Math.abs(bend[i])>1/62)return false;if(i>50&&i<N-66&&(px[i]<76||px[i]>W-76||py[i]<70||py[i]>H-70))return false}
  for(let i=0;i<N;i+=6){for(let j=i+84;j<N;j+=6)if(Math.hypot(px[i]-px[j],py[i]-py[j])<hw[i]+hw[j]+42)return false}return true}
 function setMap(seed){seed=seed>>>0;if(seed===map)return;map=seed;let R=rng(seed||7);if(!seed)curve(P0,0);else find:for(;;){const w=wander(R);if(w)for(let k=0;k<14;k++){curve(shape(w,R,1-k*.055),R()*6,60,265-k*12);if(valid())break find}}
  const x=px[N-70],y=py[N-70];EXIT=[W-60,y];BLOCK=[];BLOCK.house=[];
+ // vlajka: co nejblíž středu mapy, kde je dost pevniny
+ {let b=null,bs=1e9;for(let fx=60;fx<W-110;fx+=20)for(let fy=120;fy<H-24;fy+=20){const c=Math.hypot(fx-W/2,(fy-H/2)*1.3);if(c<bs&&shore(fx,fy)>30&&shore(fx+34,fy-60)>14){bs=c;b=[fx,fy]}}if(b){BLOCK.flag=b;BLOCK.push([b[0],b[1],12],[b[0]+34,b[1]-60,24])}}
  // domky: u vjezdu na otevřené moře na volné pevnině, velké skladiště první
  for(const[k,r]of[[4,30],[0,20],[1,21],[2,23],[3,18]])for(let i=0;i<500;i++){const a=R()*6.28,d=110+R()*(70+i*.8),hx=x+Math.cos(a)*d*1.25,hy=y-55+Math.sin(a)*d;if(hx<30||hx>W-34||hy<24||hy>H-24||shore(hx,hy)<r*.8+5||BLOCK.some(b=>Math.hypot(b[0]-hx,b[1]-hy)<b[2]+r+4))continue;BLOCK.push([hx,hy,r]);BLOCK.house.push([hx,hy,k]);break}}
 // Trasa začíná i končí 60 px za krajem mapy, za jejím koncem plují lodě dál rovně.
@@ -150,11 +152,11 @@ const canStart=S=>!S.over&&!S.won&&!S.q.length;
 function startWave(S){if(!canStart(S))return false;const early=S.run;S.wave++;if(early)S.money+=15+S.wave*2;S.run=true;
  for(const[k,n,g,at]of waveDef(S.wave))for(let i=0;i<n;i++)S.q.push({k,w:S.wave,at:S.t+at+i*g});S.q.sort((a,b)=>a.at-b.at);return true}
 // Plavba bez srážek: každá loď má podélnou polohu d a boční polohu off. Pruh volí tak, aby předjela, jinak zpomalí.
-const GAP=7,SD=7,SAG=.11,lim=(e,d)=>{let m=1e9;for(let i=-4;i<=8;i++)m=Math.min(m,hw[Math.max(0,Math.min(N-1,(d/4|0)+i*3))]);return Math.max(2,Math.min(m,62)-FOES[e.k].B/2-7)};
+const GAP=7,SD=7,SAG=.11,lim=(e,d)=>{let m=1e9;for(let i=-4;i<=8;i++)m=Math.min(m,hw[Math.max(0,Math.min(N-1,(d/4|0)+i*3))]);return Math.max(2,Math.min(m,82)-FOES[e.k].B/2-7)};
 const longi=(a,b)=>(FOES[a.k].L+FOES[b.k].L)/2+GAP,side=(a,b)=>(FOES[a.k].B+FOES[b.k].B)/2+SD+Math.min(9,Math.abs(bend[Math.max(0,Math.min(N-1,a.d/4|0))])*(Math.max(FOES[a.k].L,FOES[b.k].L)**2)*SAG);
 // V zatáčce je vnitřní dráha kratší, proto se podélná vzdálenost přepočítá podle křivosti.
 const dist=(a,b)=>{const o=(a.off+b.off)/2,i=Math.max(0,Math.min(N-1,(a.d+b.d)/8|0));return Math.abs(b.d-a.d)*Math.max(.35,1-Math.max(0,o*bend[i]))};
-function freeLane(S,e,d){const m=lim(e,d),L=FOES[e.k].boss?[0,-8,8]:[0,-10,10,-20,20,-30,30,-40,40,-48,48].sort(()=>Math.random()-.5);
+function freeLane(S,e,d){const m=lim(e,d),L=FOES[e.k].boss?[0,-8,8]:[0,-10,10,-20,20,-30,30,-40,40,-48,48,-56,56].sort(()=>Math.random()-.5);
  const T={...e,d};return L.find(o=>{T.off=o;return Math.abs(o)<=m&&S.foes.every(f=>under(S,f)!==under(S,e)||dist(T,f)>longi(e,f)+4||Math.abs(f.off-o)>=side(e,f))})}
 function spawn(S,k,w,d=0){const F=FOES[k],hp=F.hp*hpMul(S,w)*(F.boss?.8:1)*(k==='sabot'?Math.pow(1.12,Math.max(0,Math.min(w,LAST)-9)):1);const e={k,w,hp,max:hp,d,off:0,slow:0,slowT:0,surf:0,up:false,sp:1,v:F.v,vy:0};const o=freeLane(S,e,d);if(o===undefined)return false;e.off=e.lane=o;Object.assign(e,pos(d,e.off));S.foes.push(e);return true}
 function sail(S,dt){const all=S.foes;all.sort((a,b)=>b.d-a.d);
@@ -165,14 +167,15 @@ function sail(S,dt){const all=S.foes;all.sort((a,b)=>b.d-a.d);
 function lanes(S,dt,A){
  for(let i=0;i<A.length;i++){const e=A[i],F=FOES[e.k],want=vel(S,e),m=lim(e,e.d);
   // cíl: nejvolnější pruh s ohledem na pomalejší lodě vpředu a rychlejší vzadu
-  if((e.think=(e.think||0)-dt)<=0){e.think=.25;let best=e.lane,bs=1e9;for(let o=-Math.floor(m/4)*4;o<=m;o+=4){let c=Math.abs(o-e.off)*.03+Math.abs(o)*.012+Math.abs(o-e.lane)*.02;
+  // pomalé lodě se drží pravého břehu, rychlé je míjejí vlevo
+  const pref=m*(F.v<45?.7:F.v<62?.15:-.65);if((e.think=(e.think||0)-dt)<=0){e.think=.25;let best=e.lane,bs=1e9;for(let o=-Math.floor(m/4)*4;o<=m;o+=4){let c=Math.abs(o-e.off)*.03+Math.abs(o-pref)*.02+Math.abs(o-e.lane)*.02;
     for(const f of A){if(f===e)continue;const g=f.d-e.d,l=longi(e,f),q=side(e,f)-Math.abs((g>0?f.off:f.lane)-o);if(q<=0)continue;const fv=vel(S,f);
      if(g>-l&&g<l+70&&(g<l||fv<want))c+=(1+q*.12)*(g<l?6:3*(1-(g-l)/90));else if(g<=-l&&g>-l-60&&fv>want)c+=1.2+q*.06}
     if(c<bs-.01){bs=c;best=o}}e.lane=best}
   let v=want;for(let j=0;j<A.length;j++){const f=A[j];if(f===e||f.d<e.d||(f.d===e.d&&j>i))continue;const over=side(e,f)-Math.abs(f.off-e.off);if(over<=0)continue;const g=dist(e,f)-longi(e,f);if(g<14)v=Math.min(v,g<0?f.v*.5:f.v*.9+g*1.6)}
   e.v+=Math.max(-160*dt,Math.min(60*dt,v-e.v));
   // úhyb do strany, jen když tím nenajede do lodi vedle
-  const max=Math.min(F.boss?9:20,e.v*.42);let vy=Math.max(-max,Math.min(max,(Math.max(-m,Math.min(m,e.lane))-e.off)*1.6));
+  const max=Math.min(F.boss?12:30,e.v*.5);let vy=Math.max(-max,Math.min(max,(Math.max(-m,Math.min(m,e.lane))-e.off)*1.6));
   for(const f of A){if(f===e||dist(e,f)>longi(e,f)-3)continue;const D=f.off-e.off,a=Math.abs(D),q=side(e,f);if(a<q-1)vy=(D>0||(D===0&&i>0)?-1:1)*Math.min(14,max+4);else if(a<q+3&&D*vy>0)vy=0}
   if((e.off>m&&vy>0)||(e.off<-m&&vy<0))vy=0;e.vy+=(vy-e.vy)*Math.min(1,dt*5);e.off+=e.vy*dt;e.d+=e.v*dt;
   const p=pos(e.d,e.off);e.x=p.x;e.y=p.y;e.a=p.a+Math.atan2(e.vy,Math.max(18,e.v))*.8}}
@@ -180,8 +183,9 @@ const under=(S,e)=>!!FOES[e.k].sub&&!e.up;
 const canHit=(S,t,e)=>e.hp>0&&(FOES[e.k].man?t.k==='kulomet':FOES[e.k].plane?!!AA[t.k]&&e.z>8:e.d>30&&e.d<LEN-60)&&(t.k==='pumy'?!!FOES[e.k].sub:t.k==='mraz'||!under(S,e));
 function hurt(S,e,dmg,t,pierce){if(e.hp<=0)return;const F=FOES[e.k],v=F.plane?dmg*(AA[t.k]||0):pierce?dmg:Math.max(dmg*.2,dmg-F.arm);t.dealt+=Math.min(v,e.hp);e.hp-=v;
  if(e.hp<=0){S.money+=F.gold;if(!F.plane&&!F.man)S.kills++;S.ev.push({k:'kill',e,gold:F.gold})}}
+// Odpalovač dává přednost lodím, kterým dron ublíží.
 function target(S,t){const T=TOWERS[t.k],r=T.range[t.l];let b=null,bs=-1e9;if(t.k==='kulomet')for(const e of S.men){const D=Math.hypot(e.x-t.x,e.y-t.y);if(e.hp>0&&D<=r+24&&-D>bs){bs=-D;b=e}}if(b)return b;for(const e of AA[t.k]&&S.air.length?S.foes.concat(S.air):S.foes){if(!canHit(S,t,e))continue;const D=Math.hypot(e.x-t.x,e.y-t.y);if(D>r||D<(T.min||0))continue;
- const s=(t.mode===1?e.hp:t.mode===2?-D:e.d||0)+(FOES[e.k].plane?(t.mode===3?1e6-D:t.mode===2?0:-1e6):0);if(s>bs){bs=s;b=e}}return b}
+ const s=(t.mode===1?e.hp:t.mode===2?-D:e.d||0)+(t.k==='dron'&&t.mode!==1&&soak(e)<.4?-1e5:0)+(FOES[e.k].plane?(t.mode===3?1e6-D:t.mode===2?0:-1e6):0);if(s>bs){bs=s;b=e}}return b}
 // Kryje zbraň nějaký fungující kulomet?
 const guarded=(S,t)=>S.towers.some(k=>k.k==='kulomet'&&!dead(k)&&Math.hypot(k.x-t.x,k.y-t.y)<=TOWERS.kulomet.range[k.l]);
 const nearD=t=>{if(t.pd===undefined||t.pm!==map){let m=1e9;t.pm=map;for(let i=20;i<N-40;i++){const d=Math.hypot(t.x-px[i],t.y-py[i])-hw[i];if(d<m){m=d;t.pd=i*4;t.gap=m}}}return t.pd};
@@ -213,21 +217,23 @@ function fly(S,dt){const alive=S.towers.filter(t=>!dead(t));
   p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;if(p.n<=0||!alive.length)if(p.x<-60||p.x>W+60||p.y<-60||p.y>H+60)p.hp=0}
  S.air=S.air.filter(p=>p.hp>0);
  S.bombs=S.bombs.filter(b=>{b.u+=dt/.5;b.x+=(b.x1-b.x)*Math.min(1,dt*5);b.y+=(b.y1-b.y)*Math.min(1,dt*5);if(b.u<1)return true;S.ev.push({k:'boom',x:b.x,y:b.y,r:24});
-  for(const t of S.towers)if(!dead(t)&&Math.hypot(t.x-b.x,t.y-b.y)<30){t.hp=Math.max(0,t.hp-b.dmg);S.ev.push({k:dead(t)?'down':'hurt',t})}return false})}
+  for(const t of S.towers)if(!dead(t)&&Math.hypot(t.x-b.x,t.y-b.y)<30){t.hp=Math.max(0,t.hp-Math.max(b.dmg,hpOf(t)*.5));S.ev.push({k:dead(t)?'down':'hurt',t})}return false})}
 // Dron letí za cílem; když cíl zmizí, najde si jiný, jinak krouží a po čase spadne.
+// Malá nálož: každý bod pancíře ubere devítinu účinku, nejméně zůstane 12 %.
+const soak=e=>Math.max(.12,1-FOES[e.k].arm/9);
 const DRONE={v:210,z:26,life:14,seek:340};
 function buzz(S,s,dt){s.age+=dt;s.v=Math.min(DRONE.v,s.v+130*dt);
  if(!s.e||s.e.hp<=0||!S.foes.includes(s.e)||!canHit(S,s.t,s.e)){s.e=null;let bd=DRONE.seek;for(const o of S.foes)if(canHit(S,s.t,o)){const D=Math.hypot(o.x-s.x,o.y-s.y);if(D<bd){bd=D;s.e=o}}}
  let D=1e9;if(s.e){D=Math.hypot(s.e.x-s.x,s.e.y-s.y);const w=Math.atan2(s.e.y-s.y,s.e.x-s.x)-s.a,q=Math.atan2(Math.sin(w),Math.cos(w)),m=(D<130?8:3.4)*dt;s.a+=Math.max(-m,Math.min(m,q))}else s.a+=1.6*dt;
  s.z+=(Math.min(DRONE.z,D*.33)-s.z)*Math.min(1,dt*4);s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;
- if(D<12){hurt(S,s.e,s.dmg,s.t,true);for(const o of S.foes)if(o!==s.e&&canHit(S,s.t,o)&&Math.hypot(o.x-s.x,o.y-s.y)<s.r+FOES[o.k].L*.2)hurt(S,o,s.dmg*.5,s.t,true);S.ev.push({k:'boom',x:s.x,y:s.y,r:s.r*.8});return false}
+ if(D<12){hurt(S,s.e,s.dmg*soak(s.e),s.t,true);for(const o of S.foes)if(o!==s.e&&canHit(S,s.t,o)&&Math.hypot(o.x-s.x,o.y-s.y)<s.r+FOES[o.k].L*.2)hurt(S,o,s.dmg*.5*soak(o),s.t,true);S.ev.push({k:'boom',x:s.x,y:s.y,r:s.r*.8});return false}
  if(s.age>DRONE.life){S.ev.push({k:'boom',x:s.x,y:s.y,r:9});return false}return true}
 function step(S,dt){if(S.over||S.won)return;S.t+=dt;
  for(let i=0;i<S.q.length&&S.q[i].at<=S.t;i++)if(spawn(S,S.q[i].k,S.q[i].w)){S.q.splice(i,1);break}
  sail(S,dt);
  for(const e of S.foes.slice()){const F=FOES[e.k];
   if(F.heal)for(const o of S.foes)if(o!==e&&o.hp>0&&!FOES[o.k].boss&&Math.hypot(o.x-e.x,o.y-e.y)<95)o.hp=Math.min(o.max,o.hp+o.max*F.heal*dt);
-  if(F.air&&e.d>40&&e.d<LEN-90&&(e.sp-=dt)<=0){e.nl=(e.nl||0)+1;e.sp=e.nl<3?2.2:CARRIER.every;if(S.air.filter(p=>p.home===e).length<CARRIER.max){const hp=34*hpMul(S,e.w);S.air.push({k:'letoun',home:e,w:e.w,hp,max:hp,x:e.x,y:e.y,z:4,a:e.a,v:45,t:0,n:CARRIER.bombs,away:1.1,tg:null,dmg:CARRIER.dmg*(1+Math.max(0,e.w-10)*.05)*DIFF[S.diff].hp});S.ev.push({k:'launch',e})}}
+  if(F.air&&e.d>40&&e.d<LEN-90&&(e.sp-=dt)<=0){e.nl=(e.nl||0)+1;e.sp=e.nl<3?2.2:CARRIER.every;if(S.air.filter(p=>p.home===e).length<CARRIER.max){const hp=FOES.letoun.hp*hpMul(S,e.w);S.air.push({k:'letoun',home:e,w:e.w,hp,max:hp,x:e.x,y:e.y,z:4,a:e.a,v:45,t:0,n:CARRIER.bombs,away:1.1,tg:null,dmg:CARRIER.dmg*(1+Math.max(0,e.w-10)*.05)*DIFF[S.diff].hp});S.ev.push({k:'launch',e})}}
   if(e.d>=LEN-54+F.L/2){e.hp=0;S.lives=Math.max(0,S.lives-F.life);S.ev.push({k:'leak',e,n:F.life});if(!S.lives){S.over=true;S.run=false;S.ev.push({k:'over'});return}}}
  for(const e of S.foes)if(e.k==='sabot'&&e.hp>0)sabotage(S,e,dt);
  sneak(S,dt);fly(S,dt);
@@ -388,6 +394,19 @@ let wake=[];function wakes(dt){for(const f of wake)f.t+=dt;wake=wake.filter(f=>f
 const floes=[...Array(9)].map((_,i)=>({a:i*.7+rnd()*.4,r:.95+rnd()*.35,s:2+rnd()*3.2,p:[...Array(6)].map((_,j)=>[Math.cos(j*1.047)*(.7+rnd()*.5),Math.sin(j*1.047)*(.6+rnd()*.4)])}));
 function ice(L,B){for(const f of floes){g.save();g.translate(Math.cos(f.a)*L*.54*f.r,Math.sin(f.a)*(B*.62+3)*f.r);for(const[c,o,k]of[['#0a2c3866',1.2,1.05],['#9fc9d8',.5,1],['#eef9fd',0,.86]]){g.fillStyle=c;g.beginPath();f.p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0]*f.s*k+o,q[1]*f.s*k+o));g.fill()}g.restore()}}
 function mark(x,y){g.fillStyle='#fff';g.beginPath();g.moveTo(x-5.5,y-7.5);g.lineTo(x+5.5,y-7.5);g.lineTo(x,y+1);g.fill();g.fillStyle='#e4402f';g.beginPath();g.moveTo(x-4,y-6.6);g.lineTo(x+4,y-6.6);g.lineTo(x,y-.6);g.fill()}
+// Íránská vlajka: plátno se jednou nakreslí a pak se vlní po svislých proužcích.
+let cloth=null;function flagCloth(){const w=350,h=200,m=mk(w,h),c=m.getContext('2d'),R='#da0000';c.fillStyle='#239f40';c.fillRect(0,0,w,67);c.fillStyle='#fff';c.fillRect(0,67,w,66);c.fillStyle=R;c.fillRect(0,133,w,67);
+ // zjednodušený pruh písma na hranách pásů
+ c.strokeStyle='#fff';c.lineWidth=2.4;for(let i=0;i<11;i++)for(const y of[56,135]){const x=i*31.8+5;c.beginPath();c.moveTo(x,y+9);c.lineTo(x+22,y+9);c.moveTo(x+3,y+9);c.lineTo(x+3,y+1);c.lineTo(x+9,y+1);c.lineTo(x+9,y+6);c.moveTo(x+14,y+9);c.lineTo(x+14,y);c.moveTo(x+20,y+9);c.lineTo(x+20,y+1);c.stroke()}
+ // znak: meč, dva páry srpků a šadda
+ c.save();c.translate(175,100);c.fillStyle=R;c.beginPath();c.moveTo(0,27);c.lineTo(-4,18);c.lineTo(-3,-14);c.lineTo(0,-18);c.lineTo(3,-14);c.lineTo(4,18);c.fill();
+ for(const g of[-1,1]){c.save();c.scale(g,1);for(const[ro,ri,dx]of[[25,22,5],[16,13.5,4]]){c.beginPath();c.arc(0,2,ro,-1.15,1.2);c.arc(-dx,2,ri+dx*.55,1.05,-1,true);c.fill()}c.restore()}
+ c.strokeStyle=R;c.lineWidth=3;c.beginPath();c.arc(-4.5,-23,4.5,0,Math.PI);c.arc(4.5,-23,4.5,Math.PI,0,true);c.stroke();c.restore();return m}
+function flag(g){const f=TD.BLOCK.flag;if(!f)return;cloth=cloth||flagCloth();const[x,y]=f,w=70,h=40,top=y-82,t=calm?0:time;
+ g.save();g.strokeStyle='#04121455';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+62,y-24);g.stroke();g.fillStyle='#04121440';g.beginPath();g.moveTo(x+34,y-13);g.lineTo(x+62,y-24);g.lineTo(x+116,y-27+Math.sin(t*4)*2);g.lineTo(x+90,y-12+Math.sin(t*4+1)*2);g.fill();
+ circ(g,x,y,6,'#8d8b84');circ(g,x-.6,y-1,4,'#b9b6ad');const p=g.createLinearGradient(x-1.6,0,x+1.6,0);p.addColorStop(0,'#f4f4ee');p.addColorStop(1,'#6d7274');g.fillStyle=p;g.fillRect(x-1.5,top-3,3,y-top+2);circ(g,x,top-4,2.6,'#e2b93b');
+ for(let i=0;i<w;i++){const u=i/w,a=i*.13-t*5.2,A=4.6*Math.sqrt(u),dy=Math.sin(a)*A+u*u*5,sl=Math.cos(a)*Math.sqrt(u);g.drawImage(cloth,u*350,0,350/w,200,x+1.5+i*.96,top+dy,1.35,h);g.fillStyle=sl>0?`rgba(0,0,0,${(sl*.3).toFixed(3)})`:`rgba(255,255,255,${(-sl*.22).toFixed(3)})`;g.fillRect(x+1.5+i*.96,top+dy,1,h)}
+ g.restore()}
 function draw(){
  $('world').style.transform=shake>0&&!calm?`translate(${((Math.random()-.5)*shake).toFixed(1)}px,${((Math.random()-.5)*shake).toFixed(1)}px)`:'';
  if(gl){gl.uniform1f(uT,calm?4:time%2000);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -408,6 +427,7 @@ function draw(){
  {const c=pick==='kulomet'&&mouse?{x:mouse.x,y:mouse.y,r:TOWERS.kulomet.range[0]}:sel&&sel.k==='kulomet'&&!TD.dead(sel)?{x:sel.x,y:sel.y,r:TOWERS.kulomet.range[sel.l]}:null;if(c)for(const t of S.towers){const ok=Math.hypot(t.x-c.x,t.y-c.y)<=c.r||TD.guarded(S,t);g.strokeStyle=ok?'#7fe08a':'#ff6a55';g.lineWidth=3;if(!ok)g.setLineDash([7,6]);g.beginPath();g.arc(t.x,t.y,25,0,PI2);g.stroke();g.setLineDash([])}}
  for(const s of S.shots){if(s.k==='dron')continue;if(s.k==='delo'){circ(g,s.x,s.y,4,'#1b2427');circ(g,s.x-1,s.y-1,1.6,'#ffd9a0')}else{const h=Math.sin(s.u*Math.PI)*(s.k==='mozdir'?90:34);g.fillStyle='#0a2a2455';g.beginPath();g.ellipse(s.x,s.y,6,3.5,0,0,PI2);g.fill();circ(g,s.x,s.y-h,s.k==='mozdir'?6:5,s.k==='mozdir'?'#1b2427':'#e08a2e');circ(g,s.x-1.5,s.y-h-1.5,2,'#ffffffaa')}}
  for(const b of S.bombs){const z=b.z*(1-b.u*b.u);g.fillStyle='#0008';g.beginPath();g.ellipse(b.x+z*.8,b.y-z*.3,3,1.8,0,0,PI2);g.fill();circ(g,b.x,b.y-z*.47,3,'#15191b');circ(g,b.x-.8,b.y-z*.47-.8,1.1,'#7d8688')}
+ flag(g);
  const dr=S.shots.filter(q=>q.k==='dron');for(const p of dr){g.save();g.globalAlpha=.34;g.translate(p.x+p.z*.85,p.y-p.z*.33);g.scale(1.3,1.3);ship(g,'dron',p.a,tinted('dron','#000',.5));g.restore()}
  for(const p of dr){g.save();g.translate(p.x,p.y-p.z*.47);g.scale(1.3,1.3);ship(g,'dron',p.a);g.restore()}
  for(const p of S.air){g.save();g.globalAlpha=.34;g.translate(p.x+p.z*.85,p.y-p.z*.33);ship(g,'letoun',p.a,tinted('letoun','#000',.5));g.restore()}
@@ -548,21 +568,21 @@ const HELP={
  korveta:'První loď s lehkým pancířem. Slabé střely na ni působí méně, hodí se vylepšená děla.',
  ponorka:'Pod hladinou ji zasáhnou jen hlubinné pumy. Mrazicí věž od 3. úrovně ji donutí vynořit se, pak na ni mohou střílet i ostatní zbraně.',
  oprav:'Sama neútočí, ale průběžně opravuje lodě kolem sebe. Znič ji jako jednu z prvních.',
- obrnenec:'Pomalá loď se silným pancířem. Kulomet na ni téměř nestačí, použij moždíř, odpalovač dronů nebo vylepšená děla.',
+ obrnenec:'Pomalá loď se silným pancířem. Kulomet ani drony na ni téměř nestačí, použij moždíř nebo vylepšená děla.',
  torpedo:'Rychlá a zároveň obrněná loď. Pomůže ji zpomalit mrazicí věží.',
  atom:'Velká obrněná ponorka. Potřebuješ na ni několik vylepšených hlubinných pum.',
  letadlo:'Obří loď, která hned po připlutí začne vysílat letadla. Čím dřív ji potopíš, tím méně jich vzlétne.',
- letoun:'Startuje z letadlové lodě a shazuje bomby na tvoje zbraně, hlavně na ty, které nekryje kulomet. Zbraň bez zdraví přestane střílet, dokud ji neopravíš. Nejlépe je sestřelí kulomet, dělo jen s polovičním účinkem.',
+ letoun:'Startuje z letadlové lodě a shazuje bomby na tvoje zbraně, hlavně na ty, které nekryje kulomet. Každá bomba jí vezme aspoň polovinu zdraví. Zbraň bez zdraví přestane střílet, dokud ji neopravíš. Nejlépe je sestřelí kulomet, dělo jen s polovičním účinkem.',
  sabot:'Velmi rychlá loď. Zastaví u břehu poblíž některé zbraně a vysadí člun se záškodníky.',
  zaskodnik:'Tři záškodníci ze sabotážní lodě položí k vybrané zbrani nálož a natrvalo ji zničí. Zastaví je jedině kulomet, proto ať jeho dosah kryje i ostatní zbraně.',
- bitva:'Nejtěžší loď s nejsilnějším pancířem. Mráz na ni působí jen napůl. Soustřeď na ni odpalovače dronů a moždíře.'},
+ bitva:'Nejtěžší loď s nejsilnějším pancířem. Mráz na ni působí jen napůl. Soustřeď na ni moždíře a vylepšená děla, drony jí téměř neublíží.'},
 HELPT={
  delo:'Základní zbraň na všechny lodě na hladině. Na ponorky pod hladinou nestřílí a letadlům ubírá jen polovinu.',
  kulomet:'Střílí velmi rychle na krátkou vzdálenost. Je nejlepší proti letadlům a jako jediný zastaví záškodníky, a to u všech zbraní ve svém dosahu. Na silný pancíř je slabý.',
  mraz:'Zpomaluje všechna plavidla v dosahu, aby na ně ostatní zbraně střílely déle. Od 3. úrovně donutí ponorky vynořit se.',
  pumy:'Ničí jen ponorky, i pod hladinou. Lodě na hladině nezasáhne, proto ji stav, až když se ponorky blíží.',
  mozdir:'Střílí daleko a výbuch zasáhne více lodí najednou. Na cíle těsně u sebe nedosáhne.',
- dron:'Nejdražší a nejsilnější zbraň s velkým dosahem. Dron letí za lodí, udeří shora a pancíř ignoruje. Když jeho cíl zmizí, najde si jiný. Na letadla a ponorky pod hladinou neútočí.'};
+ dron:'Zbraň s největším dosahem proti lehkým a rychlým lodím. Dron cíl pronásleduje, a když cíl zmizí, najde si jiný. Na pancéřované lodě má jen velmi malý účinek. Na letadla a ponorky pod hladinou neútočí.'};
 let gdone=null,gpause=false;
 function guide(ok,back,done){const first={};for(let w=TD.LAST;w;w--)for(const q of TD.waveDef(w))first[q[0]]=w;first.letoun=first.letadlo;first.zaskodnik=first.sabot;
  const D=$('guide');gdone=done;gpause=paused;paused=true;$('gok').textContent=ok;$('gno').hidden=!back;
