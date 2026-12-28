@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
-<title>Poslední průplav</title>
-<meta name="claude:search" content="Česká tower defence hra v prohlížeči. Původním nebo náhodně vygenerovaným průplavem proplouvají ve 20 vlnách stále odolnější lodě a ponorky, letadlová loď vysílá letadla, sabotážní loď vysazuje záškodníky a hráč na březích staví, opravuje a vylepšuje děla, kulomety, mrazicí věže, hlubinné pumy, moždíře a railguny. Pohled shora na realisticky vykreslený severský fjord s lesy a skalním tunelem, kterým se lodě snaží uniknout, ovládání myší i klávesami.">
+<title>Strait of Hormuz</title>
+<meta name="claude:search" content="Strait of Hormuz, česká tower defence hra v prohlížeči. Původním nebo náhodně vygenerovaným průplavem proplouvají ve 20 vlnách stále odolnější lodě a ponorky, letadlová loď vysílá letadla, sabotážní loď vysazuje záškodníky a hráč na březích staví, opravuje a vylepšuje děla, kulomety, mrazicí věže, hlubinné pumy, moždíře a railguny. Pohled shora na realisticky vykreslený průplav mezi dvěma moři, ovládání myší i klávesami.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -47,10 +47,10 @@ aside{display:flex;flex-direction:column;gap:10px;padding:10px 12px;background:v
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <div id="app">
-<header><h1>Poslední průplav</h1>
+<header><h1>Strait of Hormuz</h1>
 <div class="stat"><b id="lives">20</b>životů</div><div class="stat"><b id="money">0</b>mincí</div><div class="stat">vlna <b id="wave">0</b></div>
 <div id="ctl"><button id="s1" aria-pressed="true">1×</button><button id="s2">2×</button><button id="s3">3×</button><button id="pause">Pauza</button><button id="snd">Zvuk zapnutý</button><button id="full">Celá obrazovka</button><button id="help">Nápověda</button><button id="menu">Nová hra</button></div></header>
-<main id="stage"><div id="world"><canvas id="gl"></canvas><canvas id="cv" aria-label="Herní mapa: fjord, kterým proplouvají lodě"></canvas></div><div id="ov" hidden><div id="card"></div></div><div id="toast" role="status"></div></main>
+<main id="stage"><div id="world"><canvas id="gl"></canvas><canvas id="cv" aria-label="Herní mapa: průplav, kterým lodě proplouvají z moře na moře"></canvas></div><div id="ov" hidden><div id="card"></div></div><div id="toast" role="status"></div></main>
 <aside><div id="shop"></div><div id="info"></div><button id="go" class="main">Spustit vlnu</button></aside>
 </div>
 <dialog id="guide" aria-labelledby="gh"><div id="gb"></div><div id="gf"><button id="gno">Zpět</button><button id="gok" class="main">Začít hru</button></div></dialog>
@@ -93,36 +93,36 @@ function waveDef(w){if(w<=LAST)return WAVES[w-1];const k=w-LAST,m=1+k*.12,o=[['o
 const hpMul=(S,w)=>DIFF[S.diff].hp*Math.pow(1.068,w-1)*Math.pow(1.05,Math.max(0,Math.min(w,LAST)-10))*(w>LAST?Math.pow(1.07,w-LAST):1)*(LEN/3140);
 
 // Trasa: hladká křivka přes body, vzorek po 4 px. Mapa 0 je původní průplav, jiné číslo je semínko náhodného.
-const P0=[[-160,120],[-60,125],[140,130],[330,115],[475,205],[430,345],[255,395],[165,505],[270,612],[470,605],[600,500],[640,330],[720,175],[890,125],[1035,205],[1010,345],[880,425],[845,545],[955,618],[1100,600],[1186,525],[1192,428],[1192,320]];
-let px,py,hw,bend,N,LEN,BLOCK,TUNNEL,map=-1;
+const P0=[[-220,60],[-60,84],[140,124],[330,115],[475,205],[430,345],[255,395],[165,505],[270,612],[470,605],[600,500],[640,330],[720,175],[890,125],[1035,205],[1010,345],[880,425],[845,545],[955,632],[1110,628],[1340,590],[1500,585]];
+let px,py,hw,bend,N,LEN,BLOCK,EXIT,map=-1;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function curve(P,ph,Q=200){px=[];py=[];hw=[];let ax=P[1][0],ay=P[1][1],acc=0;px.push(ax);py.push(ay);
+// Na obou koncích se koryto nálevkovitě otevírá do moře, sea je šířka navíc u kraje mapy.
+function curve(P,ph,Q=200,sea=245){px=[];py=[];hw=[];let ax=P[1][0],ay=P[1][1],acc=0;px.push(ax);py.push(ay);
  for(let i=1;i<P.length-2;i++)for(let j=1;j<=Q;j++){const t=j/Q,q=k=>{const[a,b,c,d]=[P[i-1][k],P[i][k],P[i+1][k],P[i+2][k]];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)};
   const x=q(0),y=q(1);acc+=Math.hypot(x-ax,y-ay);ax=x;ay=y;if(acc>=4){acc-=4;px.push(x);py.push(y)}}
  if(Q<200)for(let k=0;k<2;k++)soften();
- N=px.length;LEN=(N-1)*4;for(let i=0;i<N;i++){const s=i*4;hw.push(57+4*Math.sin(s*.021+ph)+3*Math.sin(s*.047+2+ph)+Math.max(0,1-s/260)*70);const k=Math.max(0,1-(LEN-s)/140);hw[i]+=(52-hw[i])*k*k*(3-2*k)}
+ N=px.length;LEN=(N-1)*4;for(let i=0;i<N;i++){const s=i*4;hw.push(57+4*Math.sin(s*.021+ph)+3*Math.sin(s*.047+2+ph)+sea*(Math.max(0,1-s/370)**1.8+Math.max(0,1-(LEN-s)/370)**1.8))}
  bend=[];for(let i=0;i<N;i++){const a=pos(Math.max(0,i*4-24)).a,b=pos(Math.min(LEN-4,i*4+24)).a,t=b-a;bend.push(Math.atan2(Math.sin(t),Math.cos(t))/48)}}
 // Zakulatí rohy klouzavým průměrem a znovu rozdělí po 4 px.
 function soften(){for(const A of[px,py]){const n=A.length,S=[0];for(let i=0;i<n;i++)S.push(S[i]+A[i]);for(let i=0;i<n;i++){const w=Math.min(13,i,n-1-i);A[i]=(S[i+w+1]-S[i-w])/(2*w+1)}}
  const X=px,Y=py;let ax=X[0],ay=Y[0],need=4;px=[ax];py=[ay];for(let i=1;i<X.length;i++){let l=Math.hypot(X[i]-ax,Y[i]-ay);while(l>=need){const u=need/l;ax+=(X[i]-ax)*u;ay+=(Y[i]-ay)*u;px.push(ax);py.push(ay);l-=need;need=4}need-=l;ax=X[i];ay=Y[i]}}
-// Náhodná cesta po mřížce uzlů, která se nekříží a končí směrem nahoru k molu.
+// Náhodná cesta po mřížce uzlů, která se nekříží a končí u pravého kraje.
 function wander(R){const n=11+(R()*4|0),used=new Set,out=[];let c=0,w=R()*3|0;
  for(let i=0;i<n;i++){out.push([c,w]);used.add(c*3+w);const o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[c+d[0],w+d[1]]).filter(q=>q[0]>=0&&q[0]<5&&q[1]>=0&&q[1]<3&&!used.has(q[0]*3+q[1]));if(i===n-1)break;if(!o.length)return null;[c,w]=o[R()*o.length|0]}
- const a=out[n-2],b=out[n-1];if(a[0]!==b[0]||a[1]!==b[1]+1)return null;
+ if(c!==4)return null;
  let run=1,turns=0;for(let i=2;i<n;i++)if(out[i][0]-out[i-1][0]===out[i-1][0]-out[i-2][0]&&out[i][1]-out[i-1][1]===out[i-1][1]-out[i-2][1]){if(++run>3)return null}else{run=1;turns++}if(turns<4)return null;return out}
 function shape(out,R,m){const n=out.length,X=[115,370,625,880,1135],Y=[128,362,598],
- p=out.map(q=>[X[q[0]]+(R()-.5)*70*m,Y[q[1]]+(R()-.5)*50*m]);p[n-2][0]=p[n-1][0];
+ p=out.map(q=>[X[q[0]]+(R()-.5)*70*m,Y[q[1]]+(R()-.5)*50*m]);
  const z=[];p.forEach((q,i)=>{if(i&&i<n-1){const o=p[i-1],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy),k=(R()<.5?-1:1)*(.35+R()*.65)*62*m;z.push([(o[0]+q[0])/2-dy/l*k,(o[1]+q[1])/2+dx/l*k])}z.push(q)});
- return[[-190,p[0][1]],[-60,p[0][1]+(R()-.5)*20],...z,[p[n-1][0],p[n-1][1]-120]]}
-function valid(){if(LEN<2500||LEN>3500)return false;for(let i=0;i<N;i+=2){if(Math.abs(bend[i])>1/46)return false;if(i>40&&(px[i]<76||px[i]>W-76||py[i]<70||py[i]>H-70))return false}
- const qx=px[N-1],qy=py[N-1];if(qy<112)return false;
- for(let i=0;i<N;i+=6){if(i<N-36&&Math.abs(px[i]-qx)<hw[i]+100&&py[i]-hw[i]<qy+14&&py[i]+hw[i]>qy-122)return false;for(let j=i+84;j<N;j+=6)if(Math.hypot(px[i]-px[j],py[i]-py[j])<hw[i]+hw[j]+42)return false}return true}
-function setMap(seed){seed=seed>>>0;if(seed===map)return;map=seed;let R=rng(seed||7);if(!seed)curve(P0,0);else find:for(;;){const w=wander(R);if(w)for(let k=0;k<14;k++){curve(shape(w,R,1-k*.055),R()*6,60);if(valid())break find}}
- const x=px[N-1],y=py[N-1];TUNNEL=[x,y];BLOCK=[];for(const a of[-84,-42,0,42,84])for(const b of[-18,-60,-102])BLOCK.push([x+a,y+b,30]);BLOCK.house=[];
- // domky: co nejblíž tunelu na volné pevnině, velké skladiště první
+ return[[-190,p[0][1]],[-60,p[0][1]+(R()-.5)*20],...z,[1340,p[n-1][1]+(R()-.5)*20],[1470,p[n-1][1]]]}
+function valid(){if(LEN<2500||LEN>3500)return false;for(let i=0;i<N;i+=2){if(Math.abs(bend[i])>1/46)return false;if(i>50&&i<N-66&&(px[i]<76||px[i]>W-76||py[i]<70||py[i]>H-70))return false}
+ for(let i=0;i<N;i+=6){for(let j=i+84;j<N;j+=6)if(Math.hypot(px[i]-px[j],py[i]-py[j])<hw[i]+hw[j]+42)return false}return true}
+function setMap(seed){seed=seed>>>0;if(seed===map)return;map=seed;let R=rng(seed||7);if(!seed)curve(P0,0);else find:for(;;){const w=wander(R);if(w)for(let k=0;k<14;k++){curve(shape(w,R,1-k*.055),R()*6,60,265-k*12);if(valid())break find}}
+ const x=px[N-70],y=py[N-70];EXIT=[W-60,y];BLOCK=[];BLOCK.house=[];
+ // domky: u vjezdu na otevřené moře na volné pevnině, velké skladiště první
  for(const[k,r]of[[4,30],[0,20],[1,21],[2,23],[3,18]])for(let i=0;i<500;i++){const a=R()*6.28,d=110+R()*(70+i*.8),hx=x+Math.cos(a)*d*1.25,hy=y-55+Math.sin(a)*d;if(hx<30||hx>W-34||hy<24||hy>H-24||shore(hx,hy)<r*.8+5||BLOCK.some(b=>Math.hypot(b[0]-hx,b[1]-hy)<b[2]+r+4))continue;BLOCK.push([hx,hy,r]);BLOCK.house.push([hx,hy,k]);break}}
-// Za koncem řeky (d > LEN) lodě pokračují rovně nahoru pod skálu.
-function pos(d,off=0){if(d>=LEN-4){const q=pos(LEN-4.5),k=Math.min(1,(d-LEN+4)/40),a=q.a+(-Math.PI/2-q.a)*k;return{x:q.x-Math.sin(q.a)*off*(1-k)+off*k,y:q.y+Math.cos(q.a)*off*(1-k)-(d-LEN+4),a}}const f=Math.max(0,Math.min(N-1.001,d/4)),i=f|0,u=f-i,a=Math.max(0,i-3),b=Math.min(N-1,i+4),ang=Math.atan2(py[b]-py[a],px[b]-px[a]);
+// Trasa začíná i končí 60 px za krajem mapy, za jejím koncem plují lodě dál rovně.
+function pos(d,off=0){if(d>=LEN-4){const q=pos(LEN-4.5,off),o=d-LEN+4;return{x:q.x+Math.cos(q.a)*o,y:q.y+Math.sin(q.a)*o,a:q.a}}const f=Math.max(0,Math.min(N-1.001,d/4)),i=f|0,u=f-i,a=Math.max(0,i-3),b=Math.min(N-1,i+4),ang=Math.atan2(py[b]-py[a],px[b]-px[a]);
  return{x:px[i]+(px[i+1]-px[i])*u-Math.sin(ang)*off,y:py[i]+(py[i+1]-py[i])*u+Math.cos(ang)*off,a:ang}}
 function shore(x,y){let m=1e9;for(let i=0;i<N;i++){const d=Math.hypot(x-px[i],y-py[i])-hw[i];if(d<m)m=d}return m}
 const canPlace=(S,x,y)=>x>20&&y>22&&x<W-20&&y<H-20&&shore(x,y)>19&&!BLOCK.some(b=>Math.hypot(x-b[0],y-b[1])<b[2]+18)&&!S.towers.some(t=>Math.hypot(x-t.x,y-t.y)<41);
@@ -142,7 +142,7 @@ const canStart=S=>!S.over&&!S.won&&!S.q.length;
 function startWave(S){if(!canStart(S))return false;const early=S.run;S.wave++;if(early)S.money+=15+S.wave*2;S.run=true;
  for(const[k,n,g,at]of waveDef(S.wave))for(let i=0;i<n;i++)S.q.push({k,w:S.wave,at:S.t+at+i*g});S.q.sort((a,b)=>a.at-b.at);return true}
 // Plavba bez srážek: každá loď má podélnou polohu d a boční polohu off. Pruh volí tak, aby předjela, jinak zpomalí.
-const GAP=7,SD=7,SAG=.11,lim=(e,d)=>{let m=1e9;for(let i=-4;i<=8;i++)m=Math.min(m,hw[Math.max(0,Math.min(N-1,(d/4|0)+i*3))]);return Math.max(2,Math.min(m,50+Math.max(0,LEN-90-d)*.3)-FOES[e.k].B/2-7)};
+const GAP=7,SD=7,SAG=.11,lim=(e,d)=>{let m=1e9;for(let i=-4;i<=8;i++)m=Math.min(m,hw[Math.max(0,Math.min(N-1,(d/4|0)+i*3))]);return Math.max(2,Math.min(m,62)-FOES[e.k].B/2-7)};
 const longi=(a,b)=>(FOES[a.k].L+FOES[b.k].L)/2+GAP,side=(a,b)=>(FOES[a.k].B+FOES[b.k].B)/2+SD+Math.min(9,Math.abs(bend[Math.max(0,Math.min(N-1,a.d/4|0))])*(Math.max(FOES[a.k].L,FOES[b.k].L)**2)*SAG);
 // V zatáčce je vnitřní dráha kratší, proto se podélná vzdálenost přepočítá podle křivosti.
 const dist=(a,b)=>{const o=(a.off+b.off)/2,i=Math.max(0,Math.min(N-1,(a.d+b.d)/8|0));return Math.abs(b.d-a.d)*Math.max(.35,1-Math.max(0,o*bend[i]))};
@@ -169,14 +169,14 @@ function lanes(S,dt,A){
   if((e.off>m&&vy>0)||(e.off<-m&&vy<0))vy=0;e.vy+=(vy-e.vy)*Math.min(1,dt*5);e.off+=e.vy*dt;e.d+=e.v*dt;
   const p=pos(e.d,e.off);e.x=p.x;e.y=p.y;e.a=p.a+Math.atan2(e.vy,Math.max(18,e.v))*.8}}
 const under=(S,e)=>!!FOES[e.k].sub&&!e.up;
-const canHit=(S,t,e)=>e.hp>0&&(FOES[e.k].man?t.k==='kulomet':FOES[e.k].plane?!!AA[t.k]&&e.z>8:e.d>30&&e.d<LEN+6)&&(t.k==='pumy'?!!FOES[e.k].sub:t.k==='mraz'||!under(S,e));
+const canHit=(S,t,e)=>e.hp>0&&(FOES[e.k].man?t.k==='kulomet':FOES[e.k].plane?!!AA[t.k]&&e.z>8:e.d>30&&e.d<LEN-60)&&(t.k==='pumy'?!!FOES[e.k].sub:t.k==='mraz'||!under(S,e));
 function hurt(S,e,dmg,t,pierce){if(e.hp<=0)return;const F=FOES[e.k],v=F.plane?dmg*(AA[t.k]||0):pierce?dmg:Math.max(dmg*.2,dmg-F.arm);t.dealt+=Math.min(v,e.hp);e.hp-=v;
  if(e.hp<=0){S.money+=F.gold;S.kills++;S.ev.push({k:'kill',e,gold:F.gold})}}
 function target(S,t){const T=TOWERS[t.k],r=T.range[t.l];let b=null,bs=-1e9;if(t.k==='kulomet')for(const e of S.men){const D=Math.hypot(e.x-t.x,e.y-t.y);if(e.hp>0&&D<=r+24&&-D>bs){bs=-D;b=e}}if(b)return b;for(const e of AA[t.k]&&S.air.length?S.foes.concat(S.air):S.foes){if(!canHit(S,t,e))continue;const D=Math.hypot(e.x-t.x,e.y-t.y);if(D>r||D<(T.min||0))continue;
  const s=(t.mode===1?e.hp:t.mode===2?-D:e.d||0)+(FOES[e.k].plane?(t.mode===3?1e6-D:t.mode===2?0:-1e6):0);if(s>bs){bs=s;b=e}}return b}
 // Kryje zbraň nějaký fungující kulomet?
 const guarded=(S,t)=>S.towers.some(k=>k.k==='kulomet'&&!dead(k)&&Math.hypot(k.x-t.x,k.y-t.y)<=TOWERS.kulomet.range[k.l]);
-const nearD=t=>{if(t.pd===undefined||t.pm!==map){let m=1e9;t.pm=map;for(let i=20;i<N-12;i++){const d=Math.hypot(t.x-px[i],t.y-py[i])-hw[i];if(d<m){m=d;t.pd=i*4;t.gap=m}}}return t.pd};
+const nearD=t=>{if(t.pd===undefined||t.pm!==map){let m=1e9;t.pm=map;for(let i=20;i<N-40;i++){const d=Math.hypot(t.x-px[i],t.y-py[i])-hw[i];if(d<m){m=d;t.pd=i*4;t.gap=m}}}return t.pd};
 // Sabotážní loď si vybere zbraň po cestě (raději nekrytou), připluje ke břehu a vysadí člun.
 function sabotage(S,e,dt){if(e.done)return;if(e.unload>0){e.unload-=dt;if(e.unload<=0){e.done=true;S.men.push({k:'zaskodnik',raft:true,x:e.x,y:e.y,a:e.a,hp:CREW.hp*CREW.n,max:CREW.hp*CREW.n,tg:e.tg,plant:0});S.ev.push({k:'land',t:e.tg})}return}
  if(e.tg&&(dead(e.tg)||!S.towers.includes(e.tg)))e.tg=null;
@@ -211,8 +211,8 @@ function step(S,dt){if(S.over||S.won)return;S.t+=dt;
  sail(S,dt);
  for(const e of S.foes.slice()){const F=FOES[e.k];
   if(F.heal)for(const o of S.foes)if(o!==e&&o.hp>0&&!FOES[o.k].boss&&Math.hypot(o.x-e.x,o.y-e.y)<95)o.hp=Math.min(o.max,o.hp+o.max*F.heal*dt);
-  if(F.air&&e.d>40&&e.d<LEN-10&&(e.sp-=dt)<=0){e.nl=(e.nl||0)+1;e.sp=e.nl<3?2.2:CARRIER.every;if(S.air.filter(p=>p.home===e).length<CARRIER.max){const hp=34*hpMul(S,e.w);S.air.push({k:'letoun',home:e,w:e.w,hp,max:hp,x:e.x,y:e.y,z:4,a:e.a,v:45,t:0,n:CARRIER.bombs,away:1.1,tg:null,dmg:CARRIER.dmg*(1+Math.max(0,e.w-10)*.05)*DIFF[S.diff].hp});S.ev.push({k:'launch',e})}}
-  if(e.d>=LEN+F.L/2+12){e.hp=0;S.lives=Math.max(0,S.lives-F.life);S.ev.push({k:'leak',e,n:F.life});if(!S.lives){S.over=true;S.run=false;S.ev.push({k:'over'});return}}}
+  if(F.air&&e.d>40&&e.d<LEN-90&&(e.sp-=dt)<=0){e.nl=(e.nl||0)+1;e.sp=e.nl<3?2.2:CARRIER.every;if(S.air.filter(p=>p.home===e).length<CARRIER.max){const hp=34*hpMul(S,e.w);S.air.push({k:'letoun',home:e,w:e.w,hp,max:hp,x:e.x,y:e.y,z:4,a:e.a,v:45,t:0,n:CARRIER.bombs,away:1.1,tg:null,dmg:CARRIER.dmg*(1+Math.max(0,e.w-10)*.05)*DIFF[S.diff].hp});S.ev.push({k:'launch',e})}}
+  if(e.d>=LEN-54+F.L/2){e.hp=0;S.lives=Math.max(0,S.lives-F.life);S.ev.push({k:'leak',e,n:F.life});if(!S.lives){S.over=true;S.run=false;S.ev.push({k:'over'});return}}}
  for(const e of S.foes)if(e.k==='sabot'&&e.hp>0)sabotage(S,e,dt);
  sneak(S,dt);fly(S,dt);
  for(const t of S.towers){if(dead(t))continue;t.cd-=dt;const e=target(S,t);if(!e)continue;t.a=Math.atan2(e.y-t.y,e.x-t.x);if(t.cd<=0){t.cd=1/TOWERS[t.k].rate[t.l];fire(S,t,e)}}
@@ -225,7 +225,7 @@ function step(S,dt){if(S.over||S.won)return;S.t+=dt;
 const save=S=>({v:1,diff:S.diff,map:S.map,money:S.money,lives:S.lives,wave:S.wave,endless:S.endless,kills:S.kills,towers:S.towers.map(({k,x,y,l,mode,spent,dealt,hp})=>({k,x,y,l,mode,spent,dealt,hp}))});
 function load(o){if(!o||o.v!==1||!DIFF[o.diff]||!Array.isArray(o.towers))return null;const S=create(o.diff,+o.map||0);for(const k of['money','lives','wave','kills'])S[k]=+o[k]||0;S.endless=!!o.endless;S.back=0;for(const q of o.towers){if(!TOWERS[q.k])continue;const t={...q,cd:0,a:-1.57};t.hp=Number.isFinite(q.hp)?q.hp:hpOf(t);if(shore(t.x,t.y)<17||BLOCK.some(b=>Math.hypot(t.x-b[0],t.y-b[1])<b[2]+14)){S.money+=t.spent;S.back++}else S.towers.push(t)}return S.lives>0?S:null}
 setMap(0);
-return{W,H,LAST,TOWERS,FOES,DIFF,AA,CARRIER,CREW,guarded,get px(){return px},get py(){return py},get hw(){return hw},get N(){return N},get LEN(){return LEN},get BLOCK(){return BLOCK},get TUNNEL(){return TUNNEL},setMap,pos,shore,canPlace,waveDef,create,unlocked,build,upCost,upgrade,fixCost,fix,hpOf,dead,sellVal,sell,canStart,startWave,under,step,save,load}})();
+return{W,H,LAST,TOWERS,FOES,DIFF,AA,CARRIER,CREW,guarded,get px(){return px},get py(){return py},get hw(){return hw},get N(){return N},get LEN(){return LEN},get BLOCK(){return BLOCK},get EXIT(){return EXIT},setMap,pos,shore,canPlace,waveDef,create,unlocked,build,upCost,upgrade,fixCost,fix,hpOf,dead,sellVal,sell,canStart,startWave,under,step,save,load}})();
 </script>
 
 <script>
@@ -282,10 +282,10 @@ function scenery(){if(shown===S.map)return;shown=S.map;seed=(S.map*48271+7)%2147
    if(d<20){const l=.75*(b-a)+.32*(a-e);sh=1+Math.max(-.28,Math.min(.28,l*.13))*(1-sst(11,20,d))}}}
   q[p]=R*sh;q[p+1]=Q*sh;q[p+2]=C*sh;q[p+3]=255}}
  c.setTransform(1,0,0,1,0,0);c.putImageData(o,0,0);c.setTransform(LW/W,0,0,LH/H,0,0);c.imageSmoothingQuality='high';
- const put=(im,k,x,y,z)=>{const w=im.height;c.drawImage(im,k*w,0,w,w,x-z/2,y-z/2,z,z)},BL=TD.BLOCK,[qx,qy]=TD.TUNNEL,crop=[];
+ const put=(im,k,x,y,z)=>{const w=im.height;c.drawImage(im,k*w,0,w,w,x-z/2,y-z/2,z,z)},BL=TD.BLOCK,crop=[];
  for(let i=0,n=6+rnd()*4|0;i<400&&crop.length<n;i++){const x=30+rnd()*(W-60),y=20+rnd()*(H-40),z=100+rnd()*50;if(at0(x,y)<z*.33+6||BL.some(b=>Math.hypot(x-b[0],y-b[1])<b[2]+z*.36)||crop.some(b=>Math.hypot(x-b.x,y-b.y)<z*.8))continue;crop.push({x,y,z,k:rnd()*6|0})}
  for(const b of crop)put(IMG.outcrop,b.k,b.x,b.y,b.z);
- const st=[];for(let i=0;i<9000&&st.length<330;i++){const x=rnd()*W,y=rnd()*H,d=at0(x,y);if(!(d>-9&&d<9&&vn(x*.02+ox,y*.02)>-.25||d>14&&rnd()<.012)||Math.abs(x-qx)<112&&y<qy+42&&y>qy-125)continue;st.push({x,y,k:rnd()*10|0,z:20+rnd()*22})}
+ const st=[];for(let i=0;i<9000&&st.length<330;i++){const x=rnd()*W,y=rnd()*H,d=at0(x,y);if(!(d>-9&&d<9&&vn(x*.02+ox,y*.02)>-.25||d>14&&rnd()<.012))continue;st.push({x,y,k:rnd()*10|0,z:20+rnd()*22})}
  st.sort((a,b)=>a.y-b.y);for(const b of st)put(IMG.boulder,b.k,b.x,b.y,b.z);
 for(const h of [...BL.house].sort((a,b)=>a[1]-b[1]))put(IMG.house,h[2],h[0],h[1],80);
  const sc=shoreC.getContext('2d'),so=sc.createImageData(640,360);for(let j=0,p=0;j<360;j++)for(let i=0;i<640;i++,p+=4){const d=E[j*sw+i];so.data[p]=so.data[p+1]=so.data[p+2]=Math.max(0,Math.min(255,(d+64)*2));so.data[p+3]=255}sc.putImageData(so,0,0);
@@ -346,10 +346,9 @@ function draw(){
  for(const e of S.foes)if(e.slowT>S.t){g.save();g.translate(e.x,e.y);g.rotate(e.a);ice(FOES[e.k].L,FOES[e.k].B);g.restore()}
  for(const e of [...S.foes].sort((a,b)=>TD.under(S,b)-TD.under(S,a)||a.y-b.y)){const u=TD.under(S,e),F=FOES[e.k],{L,B}=F,fz=e.slowT>S.t;g.save();g.translate(e.x,e.y+(calm||u?0:Math.sin(time*1.7+e.max+e.off)*.35));
   g.save();if(u){g.globalAlpha=.55;ship(g,e.k,e.a,tinted(e.k,'rgba(9,58,70,.72)',.5))}else{ship(g,e.k,e.a);if(fz){g.globalAlpha=.42;ship(g,e.k,e.a,tinted(e.k,'rgb(205,238,250)',.5))}}g.restore();g.restore();
-  if(e.hp<e.max&&e.d<TD.LEN+4){const w=Math.max(26,L*.55),y=e.y-Math.max(B*.5,Math.abs(Math.sin(e.a))*L*.5)-15,q=Math.max(0,e.hp/e.max);box(g,e.x-w/2-1,y-1,w+2,5,'#06181ccc',2);box(g,e.x-w/2,y,w*q,3,q>.5?'#7fe08a':q>.25?'#ffd45e':'#ff6a55',1.5)}}
+  if(e.hp<e.max){const w=Math.max(26,L*.55),y=e.y-Math.max(B*.5,Math.abs(Math.sin(e.a))*L*.5)-15,q=Math.max(0,e.hp/e.max);box(g,e.x-w/2-1,y-1,w+2,5,'#06181ccc',2);box(g,e.x-w/2,y,w*q,3,q>.5?'#7fe08a':q>.25?'#ffd45e':'#ff6a55',1.5)}}
  for(const m of S.men)if(m.raft){g.save();g.translate(m.x,m.y);ship(g,'raft',m.a);g.restore();mark(m.x,m.y-14)}
  for(const f of fx)if(f.k==='sink'){const u=f.t/f.T;g.save();g.globalAlpha=1-u;g.translate(f.x,f.y);g.scale(1-u*.18,1-u*.18);ship(g,f.s,f.a+u*.35,u>.35?tinted(f.s,'rgba(9,58,70,.72)',.5):null);g.restore()}
- {const[x,y]=TD.TUNNEL;g.drawImage(IMG.tunnel,x-150,y-199,300,300)}
  g.drawImage(wood,0,0,W,H);
  if(sel){const T=TOWERS[sel.k];ring(sel.x,sel.y,T.range[sel.l],'#ffffff22','#ffffffcc');if(T.min)ring(sel.x,sel.y,T.min,null,'#ff6a55aa')}
  for(const t of [...S.towers].sort((a,b)=>a.y-b.y)){g.save();g.translate(t.x,t.y);base(g,t.k);pips(g,t.l);let d=((t.a-(t.va??t.a)+Math.PI*3)%PI2)-Math.PI;t.va=(t.va??t.a)+d*.3;const rc=t.k==='mraz'||t.k==='kulomet'?0:Math.max(0,1-(time-(t.ft??-9))*6)*3;g.translate(-Math.cos(t.va)*rc,-Math.sin(t.va)*rc);if(TD.dead(t)){g.filter='brightness(.42) saturate(.35)';turret(g,t.k,t.l,t.va);g.filter='none';if(!calm&&!paused&&Math.random()<.1)puff(t.x+(Math.random()-.5)*10,t.y-6,9,-26,9,.55,2)}else turret(g,t.k,t.l,t.va);g.restore();const mh=TD.hpOf(t);if(t.hp<mh){const v=Math.max(0,t.hp/mh);box(g,t.x-18,t.y+26,36,5,'#06181cdd',2);box(g,t.x-17,t.y+27,34*v,3,v>.5?'#7fe08a':v>.25?'#ffd45e':'#ff6a55',1.5)}}
@@ -387,7 +386,7 @@ function events(){for(const v of S.ev){const e=v.e,t=v.t;
  if(v.k==='kill'&&FOES[e.k].man){if(!S.men.some(m=>m.hp>0&&m.tg===e.tg))toast('Kulomet zneškodnil záškodníky.');if(e.raft)boom(e.x,e.y,14,.6,1);else puff(e.x,e.y,4,-8,5,.6,.7);add('txt',{x:e.x,y:e.y-12,s:'+'+v.gold,c:'#ffd45e'},.9)}
  else if(v.k==='kill'&&FOES[e.k].plane){snd('kill');add('crash',{x:e.x,y:e.y,a:e.a},.8);boom(e.x,e.y-e.z*.47,9,.5);add('txt',{x:e.x,y:e.y-34,s:'+'+v.gold,c:'#ffd45e'},1)}
  else if(v.k==='kill'){const F=FOES[e.k];snd('kill');add('sink',{x:e.x,y:e.y,a:e.a,s:e.k},1.3);add('boom',{x:e.x,y:e.y,r:F.L*.55},.95);add('txt',{x:e.x,y:e.y-14,s:'+'+v.gold,c:'#ffd45e'},1);for(let i=0;i<5;i++)puff(e.x+(Math.random()-.5)*F.L*.5,e.y,(Math.random()-.5)*30+12,-25-Math.random()*20,F.L*.2,.6,1.8);if(F.boss)shake=14}
- if(v.k==='leak'){snd('leak');shake=8;add('txt',{x:TD.TUNNEL[0],y:TD.TUNNEL[1]-34,s:'−'+v.n+(v.n===1?' život':v.n<5?' životy':' životů'),c:'#ff8a78'},1.6)}
+ if(v.k==='leak'){snd('leak');shake=8;add('txt',{x:TD.EXIT[0],y:TD.EXIT[1]-34,s:'−'+v.n+(v.n===1?' život':v.n<5?' životy':' životů'),c:'#ff8a78'},1.6)}
  if(v.k==='clear'){snd('clear');const n=S.wave+1,u=Object.values(TOWERS).find(T=>T.unlock===n);toast(`Vlna ${S.wave} odražena, +${v.b} mincí.`+(u?` Nově můžeš stavět: ${u.n}.`:''));if(!S.won)wait=PAUZA;keep();info()}
  if(v.k==='won'){keep();end(true)}if(v.k==='over'){store.set(null);saved=null;end(false)}}S.ev.length=0;if(stale){stale=false;if(!pick)info()}}
 let stale=false;
@@ -409,7 +408,7 @@ function info(){const I=$('info');
  if(sel){const T=TOWERS[sel.k],c=TD.upCost(sel);I.innerHTML=`<h2>${T.n}, úroveň ${sel.l+1}</h2>${TD.dead(sel)?'<p>Zbraň je vyřazená a nestřílí, dokud ji neopravíš.</p>':''}<table><tr><td>Zdraví</td><td id="hpv"></td></tr><tr><td>Kryje kulomet</td><td id="grd"></td></tr>${rows(T,sel.l,!!c)}</table><button id="fix"></button><button id="up" class="main">${c?`Vylepšit za ${c}`:'Nejvyšší úroveň'}</button><div class="row">${sel.k==='mraz'?'':`<button id="mode">Cíl: ${MODES[sel.mode]}</button>`}<button id="sell">Prodat za ${TD.sellVal(sel)}</button></div>`;
   $('up').onclick=doUp;$('fix').onclick=doFix;$('sell').onclick=doSell;if($('mode'))$('mode').onclick=()=>{sel.mode=(sel.mode+1)%(TD.AA[sel.k]?4:3);info()}}
  else if(pick){const T=TOWERS[pick];I.innerHTML=`<h2>${T.n}</h2><p>${T.d}</p><table><tr><td>Zdraví</td><td>${T.hp}</td></tr>${rows(T,0)}</table><p>Klikni na pevninu poblíž vody. Shift postaví víc kusů, Esc zruší výběr.</p>`}
- else{const w=S.run?S.wave:S.wave+1,m=S.run?enemies():{},hurtN=S.towers.filter(t=>TD.fixCost(t)).length;if(!S.run)for(const[k,n]of TD.waveDef(w))m[k]=(m[k]||0)+n;I.innerHTML=(hurtN?`<button id="fix"></button>`:'')+`<h2>${S.run?'Připlouvá':'Připluje'} ve vlně ${w}</h2>`+(S.run&&!Object.keys(m).length?'<p>Na břehu zbývají záškodníci.</p>':'')+Object.entries(m).map(([k,n])=>`<div class="foe"><canvas width="252" height="120" data-f="${k}"></canvas><div><b data-n="${k}">${n}× ${FOES[k].n}</b><small>${FOES[k].d}</small>${FOES[k].life?`<small class="cost">${lifeTxt(FOES[k].life)}</small>`:''}</div></div>`).join('');
+ else{const w=S.run?S.wave:S.wave+1,m=S.run?enemies():{},hurtN=S.towers.filter(t=>TD.fixCost(t)).length;listed=S.run+(S.run?Object.keys(m).join():'');if(!S.run)for(const[k,n]of TD.waveDef(w))m[k]=(m[k]||0)+n;I.innerHTML=(hurtN?`<button id="fix"></button>`:'')+`<h2>${S.run?'Připlouvá':'Připluje'} ve vlně ${w}</h2>`+(S.run&&!Object.keys(m).length?'<p>Na břehu zbývají záškodníci.</p>':'')+Object.entries(m).map(([k,n])=>`<div class="foe"><canvas width="252" height="120" data-f="${k}"></canvas><div><b data-n="${k}">${n}× ${FOES[k].n}</b><small>${FOES[k].d}</small>${FOES[k].life?`<small class="cost">${lifeTxt(FOES[k].life)}</small>`:''}</div></div>`).join('');
   if(hurtN)$('fix').onclick=doFix;
   for(const c of I.querySelectorAll('canvas')){const x=c.getContext('2d'),s=Math.min(2.7,225/FOES[c.dataset.f].L);x.imageSmoothingQuality='high';x.translate(126,62);x.scale(s,s);ship(x,c.dataset.f,-.12)}}
  hs='';hud()}
@@ -431,9 +430,9 @@ function go(){if(playing&&TD.startWave(S)){paused=false;wait=0;if(!sel&&!pick)in
 function show(h){$('card').innerHTML=h;$('ov').hidden=false;stage.classList.add('ov');playing=false;pick=null;sel=null;info()}
 function start(s){S=s;TD.setMap(S.map);scenery();playing=true;paused=false;wait=0;fx=[];wake=[];sel=pick=null;$('ov').hidden=true;stage.classList.remove('ov');fit();forest();info();if(!S.run)keep()}
 let mapNo=0;
-function view(){if(playing)return;S=TD.create(diff,mapNo);fx=[];wake=[];scenery();info();const m=$('mini');if(!m)return;const c=m.getContext('2d');c.fillStyle='#6f7f3f';c.fillRect(0,0,320,180);for(const[a,f]of[[6,'#c9bb9a'],[0,'#1f7383']]){c.fillStyle=f;for(let i=0;i<TD.N;i+=2){c.beginPath();c.arc(TD.px[i]/4,TD.py[i]/4,(TD.hw[i]+a)/4,0,PI2);c.fill()}}const[x,y]=TD.TUNNEL;c.fillStyle='#5d625a';c.beginPath();c.roundRect(x/4-27,y/4-31,54,33,9);c.fill();c.fillStyle='#e9eeea';c.fillRect(x/4-17,y/4-4,34,6);c.fillStyle='#071315';c.fillRect(x/4-13,y/4-2,26,5);
+function view(){if(playing)return;S=TD.create(diff,mapNo);fx=[];wake=[];scenery();info();const m=$('mini');if(!m)return;const c=m.getContext('2d');c.fillStyle='#6f7f3f';c.fillRect(0,0,320,180);for(const[a,f]of[[6,'#c9bb9a'],[0,'#1f7383']]){c.fillStyle=f;for(let i=0;i<TD.N;i+=2){c.beginPath();c.arc(TD.px[i]/4,TD.py[i]/4,(TD.hw[i]+a)/4,0,PI2);c.fill()}}
  $('m0').setAttribute('aria-pressed',!mapNo);$('m1').setAttribute('aria-pressed',!!mapNo);$('m1').textContent=mapNo?'Jiný náhodný':'Náhodný';$('mno').textContent=mapNo?`Průplav č. ${mapNo}`:'Původní průplav'}
-function menu(){const c=saved||store.get();show(`<h2>Ubraň poslední průplav</h2><p>Nepřátelské lodě a ponorky chtějí utéct tunelem ve skále. Stav na březích děla, zmrazuj, vylepšuj a vydrž 20 vln. Po odražení vlny máš 5 vteřin, než připluje další.</p>
+function menu(){const c=saved||store.get();show(`<h2>Strait of Hormuz</h2><p>Nepřátelské lodě a ponorky připlouvají z moře a chtějí průplavem uniknout na otevřené moře. Stav na březích děla, zmrazuj, vylepšuj a vydrž 20 vln. Po odražení vlny máš 5 vteřin, než připluje další.</p>
  <div id="diff">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===diff}">${d.n}<small>${d.lives} životů, ${d.money} mincí</small></button>`).join('')}</div>
  <div id="maps"><canvas id="mini" width="320" height="180" aria-label="Náhled průplavu"></canvas><div><b id="mno"></b><button id="m0">Původní</button><button id="m1">Náhodný</button></div></div>
  <div class="row"><button id="new" class="main">Začít hru</button>${c?`<button id="cont" style="min-height:52px">Pokračovat od vlny ${c.wave+1}</button>`:''}</div>
@@ -471,7 +470,7 @@ HELPT={
 let gdone=null,gpause=false;
 function guide(ok,back,done){const first={};for(let w=TD.LAST;w;w--)for(const q of TD.waveDef(w))first[q[0]]=w;first.letoun=first.letadlo;first.zaskodnik=first.sabot;
  const D=$('guide');gdone=done;gpause=paused;paused=true;$('gok').textContent=ok;$('gno').hidden=!back;
- $('gb').innerHTML=`<h2 id="gh">Jak se hraje</h2><p>Lodě a ponorky plují průplavem k tunelu ve skále. Stav na březích zbraně a potop je dřív, než utečou. Každé plavidlo, které tunelem proklouzne, ti vezme životy, a když dojdou, hra končí. Za potopená plavidla dostáváš mince na další zbraně, vylepšení a opravy.</p>
+ $('gb').innerHTML=`<h2 id="gh">Jak se hraje</h2><p>Lodě a ponorky připlouvají z moře a plují průplavem k moři na druhé straně. Stav na březích zbraně a potop je dřív, než utečou. Každé plavidlo, které doplave na otevřené moře, ti vezme životy, a když dojdou, hra končí. Za potopená plavidla dostáváš mince na další zbraně, vylepšení a opravy.</p>
  <h3>Lodě, ponorky a letadla</h3><div class="gl">${Object.keys(HELP).map(k=>{const F=FOES[k];return`<div class="gi"><canvas width="252" height="144" data-f="${k}"></canvas><div><b>${F.n}</b><p>${HELP[k]}</p>${F.life?`<small class="cost">${lifeTxt(F.life)}</small>`:'<small>Životy nebere, ohrožuje tvoje zbraně</small>'}<small>Poprvé ve vlně ${first[k]}${F.man?'':`, výdrž ${F.hp}, pancíř ${F.arm||'žádný'}, rychlost ${F.v}`}</small></div></div>`}).join('')}</div><p style="color:var(--dim)">Výdrž je základní hodnota. S každou vlnou roste a mění se i podle obtížnosti.</p>
  <h3>Tvoje zbraně</h3><div class="gl">${Object.entries(TOWERS).map(([k,T])=>`<div class="gi"><canvas width="252" height="144" data-t="${k}"></canvas><div><b>${T.n}</b><p>${HELPT[k]}</p><small class="buy">${T.cost} mincí</small><small>${T.unlock>1?`Od vlny ${T.unlock}`:'Od začátku'}, dosah ${T.range[0]}, zdraví ${T.hp}</small></div></div>`).join('')}</div>
  <p>Klikni na postavenou zbraň a můžeš ji vylepšit až na 4. úroveň, opravit nebo prodat. Další vlna připluje 5 vteřin po odražení předchozí. Stavět můžeš i během pauzy.</p>`;

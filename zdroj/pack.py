@@ -21,11 +21,6 @@ def strip(n,c,**k):
     for i,q in enumerate(im):S.paste(q,(i*w,0))
     return b64(S,quality=82,alpha_quality=85,method=4)
 A['outcrop']=strip('outcrop',6);A['boulder']=strip('boulder',10);A['house']=strip('house',5);
-# tma v otvoru tunelu: čím hlouběji, tím neprůhlednější
-q=np.asarray(clean(Image.open(f'{O}/o/tunnel.png'))).astype('f').copy();n=q.shape[0];U=300/n;yy,xx=np.mgrid[0:n,0:n];gx=(xx+.5)*U-150;gy=45-((yy+.5)*U-150);z=(gy+4.2)/.466
-ar=33*np.maximum(0,1-np.minimum(1,np.abs(gx)/54)**2.6)**.5;ins=(gy>-4.2)&(z<ar)&(q[...,:3].max(-1)<215);al=np.clip((gy+4.2)/12,0,1)**.7*250
-for i,c in enumerate((4,10,12)):q[...,i]=np.where(ins,c,q[...,i])
-q[...,3]=np.where(ins,al,q[...,3]);A['tunnel']=b64(br(Image.fromarray(q.astype('u1'))),quality=88,alpha_quality=92)
 A['man']=strip('man',16)
 A['s_letoun']=sheet([f'jet_{i:02d}'for i in range(24)],6)
 s=open(SRC).read();assert s.count('/*ASSETS*/')==1;s=s.replace('/*ASSETS*/','const ASSETS='+json.dumps(A,indent=0)+';');open(OUT,'w').write(s);print({k:len(v)//1024 for k,v in A.items()},len(s)//1024,'KB')

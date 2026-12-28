@@ -1,6 +1,6 @@
-# Poslední průplav
+# Strait of Hormuz
 
-Česká tower defence hra pro PC v prohlížeči. Nepřátelské lodě a ponorky se snaží utéct tunelem ve skále a tvým úkolem je zastavit je.
+Česká tower defence hra pro PC v prohlížeči. Nepřátelské lodě a ponorky připlouvají z moře a snaží se průplavem uniknout na otevřené moře. Tvým úkolem je zastavit je.
 
 ## Spuštění
 Hraj na https://petrdoecz.github.io/Posledni-pruplav/, nebo stáhni `index.html` a otevři ho v prohlížeči. Nic se neinstaluje.
