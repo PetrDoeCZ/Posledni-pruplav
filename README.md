@@ -3,7 +3,7 @@
 Česká tower defence hra pro PC v prohlížeči. Nepřátelské lodě a ponorky se snaží utéct tunelem ve skále a tvým úkolem je zastavit je.
 
 ## Spuštění
-Stáhni `index.html` a otevři ho v prohlížeči. Nic se neinstaluje.
+Hraj na https://petrdoecz.github.io/Posledni-pruplav/, nebo stáhni `index.html` a otevři ho v prohlížeči. Nic se neinstaluje.
 
 ## Co ve hře je
 - 20 vln a potom nekonečný režim, tři obtížnosti
