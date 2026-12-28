@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /dny/{den}/hraci/{hra} {
+      function dnesni() {
+        let c = den.split('-');
+        let d = timestamp.date(int(c[0]), int(c[1]), int(c[2]));
+        return den.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && request.time > d - duration.value(3, 'h')
+          && request.time < d + duration.value(24, 'h');
+      }
+      function platne() {
+        let n = request.resource.data;
+        return n.keys().hasOnly(['jmeno', 'body', 'potopeno', 'vlna', 'obtiznost'])
+          && n.keys().hasAll(['jmeno', 'body', 'potopeno', 'vlna', 'obtiznost'])
+          && n.jmeno is string && n.jmeno.size() >= 1 && n.jmeno.size() <= 16
+          && n.body is int && n.potopeno is int && n.vlna is int
+          && n.potopeno >= 1 && n.potopeno <= 20000
+          && n.body >= n.potopeno && n.body <= n.potopeno * 2
+          && n.vlna >= 1 && n.vlna <= 300
+          && n.obtiznost in ['lehka', 'stredni', 'tezka'];
+      }
+      allow list: if request.query.limit <= 10;
+      allow create: if hra.matches('^[a-z0-9]{12,24}$') && dnesni() && platne();
+      allow update: if dnesni() && platne() && request.resource.data.body > resource.data.body;
+    }
+  }
+}

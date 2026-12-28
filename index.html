@@ -35,6 +35,12 @@ aside{display:flex;flex-direction:column;gap:10px;padding:10px 12px;background:v
 #ov{position:absolute;inset:0;display:grid;place-items:center;background:#06252ab0;overflow:auto;padding:12px}
 #card{width:min(600px,100%);background:#114a51;border-radius:10px;padding:clamp(16px,3vw,28px);display:grid;gap:14px;box-shadow:0 14px 0 #06252a80}
 #card h2{font-size:clamp(34px,5vw,50px)}#card p{max-width:60ch}
+#ov{place-items:safe center}#card.wide{width:min(980px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px 34px;align-items:start}#card.wide>div{display:grid;gap:14px;align-content:start}#card.wide h3{font-size:27px}
+.rank{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center}.rank svg{width:84px;height:84px}.rank b{display:block;font-size:30px;color:var(--gold)}.rank small{display:block;font-size:15px;color:var(--dim);margin-top:3px}
+.tb{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.tb li{display:grid;grid-template-columns:26px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line)}.tb li.me{background:#f3fbfa;color:#0c3a40;border-radius:6px}.tb svg{width:34px;height:34px;display:block}.tb b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb small{display:block;font-size:13px;line-height:1.25;color:var(--dim)}.tb .me small{color:#33636a}.tb i{font-style:normal;font-weight:600;color:var(--dim)}.tb .me i{color:inherit}.tb strong{font:700 22px "Barlow Condensed",sans-serif}
+.nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.nm label{grid-column:1/-1;font-weight:600}.nm input{font:500 18px Barlow,sans-serif;color:#0c3a40;background:#f3fbfa;border:0;border-radius:6px;padding:0 12px;min-height:52px;width:100%}.nm input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.note{font-size:14px;color:var(--dim)}
+#top{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:10px;padding:clamp(16px,3vw,28px);background:var(--panel);color:var(--ink)}#top[open]{display:grid;gap:14px}#top::backdrop{background:#06252acc}#top h2{font-size:clamp(32px,4vw,44px)}#topb{display:grid;gap:12px}
+@media(max-width:760px){#card.wide{grid-template-columns:minmax(0,1fr)}}
 #diff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#diff button{padding:8px 6px;min-height:62px}#maps{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:center}#mini{width:100%;border-radius:6px}#maps div{display:grid;gap:6px}#maps b{font-size:20px}#maps [aria-pressed=true]{background:#f3fbfa;color:#0c3a40}
 #diff small{display:block;font:500 14px/1.2 Barlow,sans-serif;margin-top:3px}#diff [aria-pressed=true]{background:#f3fbfa;color:#0c3a40}
 #toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#f3fbfa;color:#0c3a40;font-weight:600;padding:8px 16px;border-radius:6px;max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#toast.on{opacity:1}
@@ -49,11 +55,12 @@ aside{display:flex;flex-direction:column;gap:10px;padding:10px 12px;background:v
 <div id="app">
 <header><h1>Strait of Hormuz</h1>
 <div class="stat"><b id="lives">20</b>životů</div><div class="stat"><b id="money">0</b>mincí</div><div class="stat">vlna <b id="wave">0</b></div>
-<div id="ctl"><button id="s1" aria-pressed="true">1×</button><button id="s2">2×</button><button id="s3">3×</button><button id="pause">Pauza</button><button id="snd">Zvuk zapnutý</button><button id="full">Celá obrazovka</button><button id="help">Nápověda</button><button id="menu">Nová hra</button></div></header>
+<div id="ctl"><button id="s1" aria-pressed="true">1×</button><button id="s2">2×</button><button id="s3">3×</button><button id="pause">Pauza</button><button id="snd">Zvuk zapnutý</button><button id="full">Celá obrazovka</button><button id="best">TOP 10</button><button id="help">Nápověda</button><button id="menu">Nová hra</button></div></header>
 <main id="stage"><div id="world"><canvas id="gl"></canvas><canvas id="cv" aria-label="Herní mapa: průplav, kterým lodě proplouvají z moře na moře"></canvas></div><div id="ov" hidden><div id="card"></div></div><div id="toast" role="status"></div></main>
 <aside><div id="shop"></div><div id="info"></div><button id="go" class="main">Spustit vlnu</button></aside>
 </div>
 <dialog id="guide" aria-labelledby="gh"><div id="gb"></div><div id="gf"><button id="gno">Zpět</button><button id="gok" class="main">Začít hru</button></div></dialog>
+<dialog id="top" aria-labelledby="th"><h2 id="th">TOP 10 dne</h2><div id="topb"></div><button id="topx">Zavřít</button></dialog>
 
 <script id="sim">
 // Pravidla hry bez vykreslování. Čísla k ladění obtížnosti jsou v TOWERS, FOES a WAVES.
@@ -87,7 +94,7 @@ const WAVES=[[['clun',8,1.6,0]],[['clun',14,.9,0]],[['plachta',8,1.5,0],['clun',
 [['oprav',2,8,3],['korveta',13,1.2,0],['sabot',2,7,6]],[['letadlo',1,1,0],['korveta',8,1.5,6]],[['torpedo',8,1.8,0],['sabot',2,5,5]],[['obrnenec',7,2.6,0],['oprav',2,8,4]],
 [['ponorka',18,.9,0],['torpedo',5,2,8],['sabot',3,5,3]],[['torpedo',12,1.2,0],['korveta',16,.8,4]],[['atom',3,5,0],['ponorka',8,1.5,4]],[['obrnenec',13,1.8,0],['oprav',4,5,3],['sabot',4,5,6]],
 [['torpedo',20,.8,0],['clun',30,.3,8],['sabot',4,3,4]],[['atom',10,1.8,0],['letadlo',1,1,5]],[['obrnenec',13,1.5,0],['torpedo',14,1.1,5],['oprav',4,5,3],['sabot',4,5,8]],[['bitva',1,1,0],['atom',7,2.4,6],['torpedo',14,1.2,10],['letadlo',1,1,14],['sabot',4,5,5]]];
-const DIFF={lehka:{n:'Klidná',hp:.75,money:340,lives:30},stredni:{n:'Střední',hp:.96,money:280,lives:20},tezka:{n:'Bouře',hp:1.1,money:280,lives:12}};
+const DIFF={lehka:{n:'Klidná',pts:1,hp:.75,money:340,lives:30},stredni:{n:'Střední',pts:1.5,hp:.96,money:280,lives:20},tezka:{n:'Bouře',pts:2,hp:1.1,money:280,lives:12}};
 function waveDef(w){if(w<=LAST)return WAVES[w-1];const k=w-LAST,m=1+k*.12,o=[['obrnenec','oprav','torpedo'],['atom','ponorka','letadlo'],['torpedo','clun','sabot'],['bitva','atom','obrnenec']][k%4];
  return o.map((t,i)=>[t,FOES[t].boss?1+(k>>2):Math.round((t==='clun'?26:t==='oprav'?4:t==='sabot'?5:12)*m),FOES[t].boss?5:1.2/m,i*4])}
 const hpMul=(S,w)=>DIFF[S.diff].hp*Math.pow(1.068,w-1)*Math.pow(1.05,Math.max(0,Math.min(w,LAST)-10))*(w>LAST?Math.pow(1.07,w-LAST):1)*(LEN/3140);
@@ -127,7 +134,8 @@ function pos(d,off=0){if(d>=LEN-4){const q=pos(LEN-4.5,off),o=d-LEN+4;return{x:q
 function shore(x,y){let m=1e9;for(let i=0;i<N;i++){const d=Math.hypot(x-px[i],y-py[i])-hw[i];if(d<m)m=d}return m}
 const canPlace=(S,x,y)=>x>20&&y>22&&x<W-20&&y<H-20&&shore(x,y)>19&&!BLOCK.some(b=>Math.hypot(x-b[0],y-b[1])<b[2]+18)&&!S.towers.some(t=>Math.hypot(x-t.x,y-t.y)<41);
 
-const create=(diff='stredni',seed=0)=>{setMap(seed);return{diff,map,t:0,money:DIFF[diff].money,lives:DIFF[diff].lives,wave:0,run:false,over:false,won:false,endless:false,kills:0,foes:[],men:[],air:[],bombs:[],towers:[],shots:[],q:[],ev:[]}};
+const newId=()=>Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');
+const create=(diff='stredni',seed=0)=>{setMap(seed);return{id:newId(),diff,map,t:0,money:DIFF[diff].money,lives:DIFF[diff].lives,wave:0,run:false,over:false,won:false,endless:false,kills:0,foes:[],men:[],air:[],bombs:[],towers:[],shots:[],q:[],ev:[]}};
 const unlocked=(S,k)=>S.wave+1>=TOWERS[k].unlock;
 const hpOf=t=>Math.round(TOWERS[t.k].hp*(1+.35*t.l)),dead=t=>t.hp<=0;
 function build(S,k,x,y){const T=TOWERS[k];if(!unlocked(S,k)||S.money<T.cost||!canPlace(S,x,y))return null;S.money-=T.cost;const t={k,x,y,l:0,cd:0,a:-Math.PI/2,mode:k==='kulomet'?3:0,spent:T.cost,dealt:0,hp:T.hp};S.towers.push(t);return t}
@@ -171,7 +179,7 @@ function lanes(S,dt,A){
 const under=(S,e)=>!!FOES[e.k].sub&&!e.up;
 const canHit=(S,t,e)=>e.hp>0&&(FOES[e.k].man?t.k==='kulomet':FOES[e.k].plane?!!AA[t.k]&&e.z>8:e.d>30&&e.d<LEN-60)&&(t.k==='pumy'?!!FOES[e.k].sub:t.k==='mraz'||!under(S,e));
 function hurt(S,e,dmg,t,pierce){if(e.hp<=0)return;const F=FOES[e.k],v=F.plane?dmg*(AA[t.k]||0):pierce?dmg:Math.max(dmg*.2,dmg-F.arm);t.dealt+=Math.min(v,e.hp);e.hp-=v;
- if(e.hp<=0){S.money+=F.gold;S.kills++;S.ev.push({k:'kill',e,gold:F.gold})}}
+ if(e.hp<=0){S.money+=F.gold;if(!F.plane&&!F.man)S.kills++;S.ev.push({k:'kill',e,gold:F.gold})}}
 function target(S,t){const T=TOWERS[t.k],r=T.range[t.l];let b=null,bs=-1e9;if(t.k==='kulomet')for(const e of S.men){const D=Math.hypot(e.x-t.x,e.y-t.y);if(e.hp>0&&D<=r+24&&-D>bs){bs=-D;b=e}}if(b)return b;for(const e of AA[t.k]&&S.air.length?S.foes.concat(S.air):S.foes){if(!canHit(S,t,e))continue;const D=Math.hypot(e.x-t.x,e.y-t.y);if(D>r||D<(T.min||0))continue;
  const s=(t.mode===1?e.hp:t.mode===2?-D:e.d||0)+(FOES[e.k].plane?(t.mode===3?1e6-D:t.mode===2?0:-1e6):0);if(s>bs){bs=s;b=e}}return b}
 // Kryje zbraň nějaký fungující kulomet?
@@ -222,8 +230,8 @@ function step(S,dt){if(S.over||S.won)return;S.t+=dt;
   S.ev.push({k:'boom',x:s.x1,y:s.y1,r:s.r,water:s.k==='pumy'});return false});
  S.foes=S.foes.filter(e=>e.hp>0);S.air=S.air.filter(e=>e.hp>0);S.men=S.men.filter(e=>e.hp>0);
  if(S.run&&!S.q.length&&!S.foes.length&&!S.air.length&&!S.men.length&&!S.bombs.length){S.run=false;S.shots=[];const b=70+S.wave*14;S.money+=b;S.ev.push({k:'clear',b});if(S.wave>=LAST&&!S.endless){S.won=true;S.ev.push({k:'won'})}}}
-const save=S=>({v:1,diff:S.diff,map:S.map,money:S.money,lives:S.lives,wave:S.wave,endless:S.endless,kills:S.kills,towers:S.towers.map(({k,x,y,l,mode,spent,dealt,hp})=>({k,x,y,l,mode,spent,dealt,hp}))});
-function load(o){if(!o||o.v!==1||!DIFF[o.diff]||!Array.isArray(o.towers))return null;const S=create(o.diff,+o.map||0);for(const k of['money','lives','wave','kills'])S[k]=+o[k]||0;S.endless=!!o.endless;S.back=0;for(const q of o.towers){if(!TOWERS[q.k])continue;const t={...q,cd:0,a:-1.57};t.hp=Number.isFinite(q.hp)?q.hp:hpOf(t);if(shore(t.x,t.y)<17||BLOCK.some(b=>Math.hypot(t.x-b[0],t.y-b[1])<b[2]+14)){S.money+=t.spent;S.back++}else S.towers.push(t)}return S.lives>0?S:null}
+const save=S=>({v:1,id:S.id,diff:S.diff,map:S.map,money:S.money,lives:S.lives,wave:S.wave,endless:S.endless,kills:S.kills,towers:S.towers.map(({k,x,y,l,mode,spent,dealt,hp})=>({k,x,y,l,mode,spent,dealt,hp}))});
+function load(o){if(!o||o.v!==1||!DIFF[o.diff]||!Array.isArray(o.towers))return null;const S=create(o.diff,+o.map||0);for(const k of['money','lives','wave','kills'])S[k]=+o[k]||0;S.endless=!!o.endless;S.back=0;if(/^[a-z0-9]{12,24}$/.test(o.id))S.id=o.id;for(const q of o.towers){if(!TOWERS[q.k])continue;const t={...q,cd:0,a:-1.57};t.hp=Number.isFinite(q.hp)?q.hp:hpOf(t);if(shore(t.x,t.y)<17||BLOCK.some(b=>Math.hypot(t.x-b[0],t.y-b[1])<b[2]+14)){S.money+=t.spent;S.back++}else S.towers.push(t)}return S.lives>0?S:null}
 setMap(0);
 return{W,H,LAST,TOWERS,FOES,DIFF,AA,CARRIER,CREW,guarded,get px(){return px},get py(){return py},get hw(){return hw},get N(){return N},get LEN(){return LEN},get BLOCK(){return BLOCK},get EXIT(){return EXIT},setMap,pos,shore,canPlace,waveDef,create,unlocked,build,upCost,upgrade,fixCost,fix,hpOf,dead,sellVal,sell,canStart,startWave,under,step,save,load}})();
 </script>
@@ -460,7 +468,7 @@ function doSell(){if(sel){TD.sell(S,sel);sel=null;forest();if(!S.run)keep();info
 function go(){if(playing&&TD.startWave(S)){paused=false;wait=0;if(!sel&&!pick)info();hud()}}
 
 // ---------- úvod a konec ----------
-function show(h){$('card').innerHTML=h;$('ov').hidden=false;stage.classList.add('ov');playing=false;pick=null;sel=null;info()}
+function show(h,wide){$('card').innerHTML=h;$('card').classList.toggle('wide',!!wide);$('toast').classList.remove('on');wait=0;$('ov').hidden=false;stage.classList.add('ov');playing=false;pick=null;sel=null;info()}
 function start(s){S=s;TD.setMap(S.map);scenery();playing=true;paused=false;wait=0;fx=[];wake=[];sel=pick=null;$('ov').hidden=true;stage.classList.remove('ov');fit();forest();info();if(!S.run)keep()}
 let mapNo=0;
 function view(){if(playing)return;S=TD.create(diff,mapNo);fx=[];wake=[];scenery();info();const m=$('mini');if(!m)return;const c=m.getContext('2d');c.fillStyle='#6f7f3f';c.fillRect(0,0,320,180);for(const[a,f]of[[6,'#c9bb9a'],[0,'#1f7383']]){c.fillStyle=f;for(let i=0;i<TD.N;i+=2){c.beginPath();c.arc(TD.px[i]/4,TD.py[i]/4,(TD.hw[i]+a)/4,0,PI2);c.fill()}}
@@ -469,14 +477,59 @@ function menu(){const c=saved||store.get();show(`<h2>Strait of Hormuz</h2><p>Nep
  <div id="diff">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===diff}">${d.n}<small>${d.lives} životů, ${d.money} mincí</small></button>`).join('')}</div>
  <div id="maps"><canvas id="mini" width="320" height="180" aria-label="Náhled průplavu"></canvas><div><b id="mno"></b><button id="m0">Původní</button><button id="m1">Náhodný</button></div></div>
  <div class="row"><button id="new" class="main">Začít hru</button>${c?`<button id="cont" style="min-height:52px">Pokračovat od vlny ${c.wave+1}</button>`:''}</div>
- <button id="how">Popis lodí a zbraní</button>
+ <div class="row"><button id="how">Popis lodí a zbraní</button><button id="best2">TOP 10 dne</button></div>
  <p style="font-size:15px;color:var(--dim)">Klávesy: 1 až 6 vybírají věž, mezerník spustí vlnu hned, U vylepší, R opraví, P zapne pauzu.</p>`);
  for(const b of $('diff').children)b.onclick=()=>{diff=b.dataset.d;for(const o of $('diff').children)o.setAttribute('aria-pressed',o===b)};
  mapNo=S.map;view();$('m0').onclick=()=>{mapNo=0;view()};$('m1').onclick=()=>{mapNo=1+Math.floor(Math.random()*99999);view()};
- const fresh=()=>{see();start(TD.create(diff,mapNo));toast('Vyber dělo a postav ho na břeh.')};$('new').onclick=()=>seen()?fresh():guide('Začít hru',true,fresh);$('how').onclick=()=>guide('Začít hru',true,fresh);if(c)$('cont').onclick=()=>{const l=TD.load(c);if(!l)return toast('Uloženou hru se nepodařilo načíst.');if(l.wave>=TD.LAST)l.endless=true;start(l);if(l.back)toast(`Průplav je teď širší. Zbraně, které by stály ve vodě, jsou zpět v mincích (${l.back}).`)}}
-function end(w){show(w?`<h2>Průplav ubráněn</h2><p>Všech ${TD.LAST} vln je odraženo. Potopená plavidla: ${S.kills}. Zbývající životy: ${S.lives}.</p><div class="row"><button id="inf" class="main">Pokračovat bez konce</button><button id="again" style="min-height:52px">Nová hra</button></div>`
- :`<h2>Průplav padl</h2><p>Obrana skončila ve vlně ${S.wave}. Potopená plavidla: ${S.kills}.</p><div class="row"><button id="again" class="main">Zkusit znovu</button></div>`);
- $('again').onclick=menu;if(w)$('inf').onclick=()=>{S.won=false;S.endless=true;start(S);wait=PAUZA}}
+ const fresh=()=>{see();start(TD.create(diff,mapNo));toast('Vyber dělo a postav ho na břeh.')};$('new').onclick=()=>seen()?fresh():guide('Začít hru',true,fresh);$('how').onclick=()=>guide('Začít hru',true,fresh);$('best2').onclick=topPage;if(c)$('cont').onclick=()=>{const l=TD.load(c);if(!l)return toast('Uloženou hru se nepodařilo načíst.');if(l.wave>=TD.LAST)l.endless=true;start(l);if(l.back)toast(`Průplav je teď širší. Zbraně, které by stály ve vodě, jsou zpět v mincích (${l.back}).`)}}
+function end(w){const n=S.kills,q=points(S),k=rankOf(q),R=RANKS[k],N=RANKS[k+1],D=DIFF[S.diff];
+ show(`<div><h2>${w?'Průplav ubráněn':'Průplav padl'}</h2><p>${w?`Všech ${TD.LAST} vln je odraženo, zbývající životy: ${S.lives}.`:`Obrana skončila ve vlně ${S.wave}.`} Potopená plavidla: ${n}.</p>
+ <div class="rank">${badge(k)}<div><span>Tvoje hodnost</span><b>${R[1]}</b><small>${R[2]}</small></div></div>
+ <p class="note">${n} × ${num(D.pts)} za obtížnost ${D.n} = ${q} ${bodu(q)}.${N?` Do hodnosti ${N[1]} chybí ${N[0]-q}.`:' Vyšší hodnost v námořnictvu není.'}</p>
+ <div class="row">${w?'<button id="inf" class="main">Pokračovat bez konce</button><button id="again" style="min-height:52px">Nová hra</button>':'<button id="again" class="main">Zkusit znovu</button>'}</div></div>
+ <div><h3>TOP 10 dne, ${dayTxt()}</h3><div id="tbox" style="display:grid;gap:12px"></div></div>`,true);
+ $('again').onclick=menu;if(w)$('inf').onclick=()=>{S.won=false;S.endless=true;start(S);wait=PAUZA};
+ result($('tbox'),{id:S.id,body:q,potopeno:n,vlna:S.wave,obtiznost:S.diff})}
+
+// ---------- hodnosti amerického námořnictva ----------
+// [od kolika bodů, anglicky, česky]
+const RANKS=[[0,'Seaman Recruit','námořník nováček'],[15,'Seaman Apprentice','námořník učeň'],[35,'Seaman','námořník'],[60,'Petty Officer Third Class','poddůstojník 3. třídy'],[90,'Petty Officer Second Class','poddůstojník 2. třídy'],[120,'Petty Officer First Class','poddůstojník 1. třídy'],
+[150,'Chief Petty Officer','vrchní poddůstojník'],[185,'Senior Chief Petty Officer','starší vrchní poddůstojník'],[225,'Master Chief Petty Officer','hlavní vrchní poddůstojník'],[265,'Ensign','podporučík'],[300,'Lieutenant Junior Grade','poručík'],[335,'Lieutenant','kapitánporučík'],[375,'Lieutenant Commander','korvetní kapitán'],[420,'Commander','fregatní kapitán'],[470,'Captain','námořní kapitán'],
+[525,'Rear Admiral, Lower Half','kontradmirál nižšího stupně'],[570,'Rear Admiral','kontradmirál'],[630,'Vice Admiral','viceadmirál'],[700,'Admiral','admirál'],[850,'Fleet Admiral','admirál loďstva']];
+const points=S=>Math.round(S.kills*DIFF[S.diff].pts),rankOf=q=>{let i=0;while(i<RANKS.length-1&&q>=RANKS[i+1][0])i++;return i},bodu=n=>n===1?'bod':n>1&&n<5?'body':'bodů';
+// Zjednodušené odznaky: pruhy námořníků, krokve poddůstojníků, kotvy, rukávové pruhy důstojníků a hvězdy admirálů.
+function badge(i){const G='#ffd45e',star=(x,y,r,c)=>`<path fill="${c}" d="M${Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.4:r;return(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}).join('L')}Z"/>`;let o='';
+ if(i<3)for(let k=0;k<=i;k++){const y=50+(k-i/2)*17;o+=`<path stroke="#f3fbfa" stroke-width="8" d="M24 ${y+9}L76 ${y-9}"/>`}
+ else if(i<6){o=star(50,24,11,'#f3fbfa');for(let k=0;k<=i-3;k++)o+=`<path stroke="#e4402f" stroke-width="8" fill="none" d="M24 ${42+k*15}L50 ${54+k*15}L76 ${42+k*15}"/>`}
+ else if(i<9){const n=i-6;o=`<g stroke="${G}" stroke-width="6" fill="none" stroke-linecap="round"><circle cx="50" cy="36" r="6"/><path d="M50 43V82M37 52H63M27 65Q31 82 50 83Q69 82 73 65"/></g>`+(n===1?star(50,18,9,'#f3fbfa'):n===2?star(36,19,9,'#f3fbfa')+star(64,19,9,'#f3fbfa'):'')}
+ else if(i<15){const L=[[9],[4,9],[9,9],[9,4,9],[9,9,9],[9,9,9,9]][i-9];let y=84;for(const h of L.slice().reverse()){y-=h;o+=`<rect x="20" y="${y}" width="60" height="${h}" fill="${G}"/>`;y-=5}o+=star(50,y-13,11,G)}
+ else{const P=[[[50,50]],[[33,50],[67,50]],[[50,32],[32,64],[68,64]],[[33,33],[67,33],[33,67],[67,67]],[[50,27],[73,44],[64,71],[36,71],[27,44]]][i-15];for(const[x,y]of P)o+=star(x,y,i===15?24:i===19?13:16,'#f3fbfa')}
+ return`<svg viewBox="0 0 100 100" role="img" aria-label="${RANKS[i][1]}"><rect x="3" y="3" width="94" height="94" rx="12" fill="#0b1f33"/>${o}</svg>`}
+
+// ---------- denní TOP 10 ----------
+// DB je ID projektu ve Firebase (není tajné, zápis hlídají pravidla ve firestore.rules). Prázdné = jen tento prohlížeč.
+const DB='',TZ='Europe/Prague',BKEY='hormuz-top10',NKEY='hormuz-jmeno';
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ}).format(new Date()),dayTxt=()=>new Intl.DateTimeFormat('cs-CZ',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date());
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const local={load(){const o=ls.get(BKEY);return o&&o.day===today()&&Array.isArray(o.rows)?o.rows:[]},save(e){const a=local.load().filter(q=>q.id!==e.id);a.push(e);a.sort((x,y)=>y.body-x.body);ls.set(BKEY,{day:today(),rows:a.slice(0,10)})}};
+const url=p=>`https://firestore.googleapis.com/v1/projects/${DB}/databases/(default)/documents/dny/${today()}${p}`;
+async function ask(u,o){const c=new AbortController,t=setTimeout(()=>c.abort(),8000);try{const q=await fetch(u,{...o,signal:c.signal,referrerPolicy:'no-referrer'});if(!q.ok)throw Error('žebříček '+q.status);return await q.json()}finally{clearTimeout(t)}}
+// Vrátí {rows, shared}: společný žebříček, nebo při výpadku výsledky z tohoto prohlížeče.
+async function board(){if(DB)try{const a=await ask(url(':runQuery'),{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'hraci'}],orderBy:[{field:{fieldPath:'body'},direction:'DESCENDING'}],limit:10}})});
+  return{shared:true,rows:a.filter(q=>q.document).map(({document:{name,fields:f}})=>({id:name.split('/').pop(),jmeno:String(f.jmeno?.stringValue||''),body:+f.body?.integerValue||0,potopeno:+f.potopeno?.integerValue||0,vlna:+f.vlna?.integerValue||0,obtiznost:f.obtiznost?.stringValue}))}}catch(e){console.warn(e)}
+ return{shared:false,rows:local.load()}}
+async function submit(e,shared){if(shared)await ask(url('/hraci/'+e.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{jmeno:{stringValue:e.jmeno},body:{integerValue:String(e.body)},potopeno:{integerValue:String(e.potopeno)},vlna:{integerValue:String(e.vlna)},obtiznost:{stringValue:e.obtiznost}}})});local.save(e)}
+const el=(t,x,c)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n};
+function table(box,b,me){if(!b.rows.length)box.append(el('p','Dnes tu ještě nikdo není. Buď první.'));else{const l=el('ol',undefined,'tb');b.rows.forEach((q,i)=>{const k=rankOf(q.body),li=el('li',undefined,q.id===me?'me':''),m=el('span'),d=el('div');d.innerHTML=badge(k);m.append(el('b',q.jmeno),el('small',`${RANKS[k][1]}, vlna ${q.vlna}, ${(DIFF[q.obtiznost]||{n:'?'}).n}`));li.append(el('i',i+1+'.'),d,m,el('strong',q.body));l.append(li)});box.append(l)}
+ box.append(el('p',(b.shared?'Žebříček je společný pro všechny hráče.':DB?'Společný žebříček je teď nedostupný, vidíš jen výsledky z tohoto prohlížeče.':'Zatím vidíš jen výsledky z tohoto prohlížeče.')+' Každou půlnoc českého času začíná znovu.','note'))}
+async function result(box,e){box.replaceChildren(el('p','Načítám žebříček…','note'));const b=await board();if(!box.isConnected)return;box.replaceChildren();
+ const old=b.rows.find(q=>q.id===e.id),ok=e.body>0&&(old?e.body>old.body:b.rows.length<10||e.body>b.rows[9].body);
+ if(ok){const place=b.rows.filter(q=>q.id!==e.id&&q.body>=e.body).length+1,f=el('form',undefined,'nm'),l=el('label',`Jsi na ${place}. místě dne! Zapiš se do TOP 10:`),i=el('input'),g=el('button','Zapsat','main'),n=el('p','','note');l.htmlFor=i.id='nick';i.maxLength=16;i.required=true;i.autocomplete='nickname';i.placeholder='Jméno nebo přezdívka';i.value=old?.jmeno||ls.get(NKEY)||'';n.style.gridColumn='1/-1';n.setAttribute('role','status');n.textContent=b.shared?'Jméno uvidí všichni hráči.':'';
+  f.append(l,i,g,n);f.onsubmit=async v=>{v.preventDefault();const jmeno=i.value.replace(/\s+/g,' ').trim().slice(0,16);if(!jmeno){i.value='';i.focus();return}g.disabled=true;n.textContent='Zapisuji…';try{await submit({...e,jmeno},b.shared);ls.set(NKEY,jmeno);await result(box,e)}catch(x){console.warn(x);g.disabled=false;n.textContent='Zápis se nepovedl. Zkus to prosím znovu.'}};box.append(f)}
+ else if(!old&&b.rows.length>=10)box.append(el('p',`Na TOP 10 dnes potřebuješ víc než ${b.rows[9].body} ${bodu(b.rows[9].body)}.`));
+ table(box,b,e.id)}
+let tpause=false;async function topPage(){const D=$('top'),x=$('topb');if(D.open)return;tpause=paused;paused=true;$('th').textContent='TOP 10 dne, '+dayTxt();x.replaceChildren(el('p','Načítám žebříček…','note'));D.showModal();const b=await board();x.replaceChildren();table(x,b,S.id)}
+$('top').addEventListener('close',()=>{paused=tpause;hud()});$('topx').onclick=()=>$('top').close();$('best').onclick=topPage;
 
 // ---------- nápověda ----------
 const HELP={
@@ -506,6 +559,7 @@ function guide(ok,back,done){const first={};for(let w=TD.LAST;w;w--)for(const q 
  $('gb').innerHTML=`<h2 id="gh">Jak se hraje</h2><p>Lodě a ponorky připlouvají z moře a plují průplavem k moři na druhé straně. Stav na březích zbraně a potop je dřív, než utečou. Každé plavidlo, které doplave na otevřené moře, ti vezme životy, a když dojdou, hra končí. Za potopená plavidla dostáváš mince na další zbraně, vylepšení a opravy.</p>
  <h3>Lodě, ponorky a letadla</h3><div class="gl">${Object.keys(HELP).map(k=>{const F=FOES[k];return`<div class="gi"><canvas width="252" height="144" data-f="${k}"></canvas><div><b>${F.n}</b><p>${HELP[k]}</p>${F.life?`<small class="cost">${lifeTxt(F.life)}</small>`:'<small>Životy nebere, ohrožuje tvoje zbraně</small>'}<small>Poprvé ve vlně ${first[k]}${F.man?'':`, výdrž ${F.hp}, pancíř ${F.arm||'žádný'}, rychlost ${F.v}`}</small></div></div>`}).join('')}</div><p style="color:var(--dim)">Výdrž je základní hodnota. S každou vlnou roste a mění se i podle obtížnosti.</p>
  <h3>Tvoje zbraně</h3><div class="gl">${Object.entries(TOWERS).map(([k,T])=>`<div class="gi"><canvas width="252" height="144" data-t="${k}"></canvas><div><b>${T.n}</b><p>${HELPT[k]}</p><small class="buy">${T.cost} mincí</small><small>${T.unlock>1?`Od vlny ${T.unlock}`:'Od začátku'}, dosah ${T.range[0]}, zdraví ${T.hp}</small></div></div>`).join('')}</div>
+ <p>Na konci dostaneš hodnost amerického námořnictva podle bodů. Za každé potopené plavidlo je 1 bod, na Střední 1,5 a na Bouři 2. Deset nejlepších výsledků dne se může zapsat do TOP 10.</p>
  <p>Klikni na postavenou zbraň a můžeš ji vylepšit až na 4. úroveň, opravit nebo prodat. Další vlna připluje 5 vteřin po odražení předchozí. Stavět můžeš i během pauzy.</p>`;
  for(const c of $('gb').querySelectorAll('canvas')){const x=c.getContext('2d'),f=c.dataset.f,t=c.dataset.t;x.imageSmoothingQuality='high';x.translate(126,72);
   if(t){x.scale(2.4,2.4);base(x,t);turret(x,t,0,-.8)}else if(FOES[f].man){const w=IMG.man.height;for(const[i,dx]of[[0,-62],[1,0],[2,62]])x.drawImage(IMG.man,i*w,0,w,w,dx-48,-48,96,96)}else{const s=Math.min(f==='plachta'?2.5:3.4,215/FOES[f].L);x.scale(s,s);ship(x,f,-.12)}}
@@ -525,9 +579,9 @@ $('go').onclick=go;$('menu').onclick=()=>{menu()};
 $('pause').onclick=()=>{paused=!paused;hud()};for(const i of[1,2,3])$('s'+i).onclick=()=>{speed=i;hud()};
 $('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'Zvuk vypnutý':'Zvuk zapnutý'};
 $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>toast('Celou obrazovku tady prohlížeč nepovolil.'))};
-addEventListener('keydown',e=>{if(!playing||$('guide').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),i=e.code.startsWith('Digit')?+e.code[5]-1:-1,K=Object.keys(TOWERS);
+addEventListener('keydown',e=>{if(!playing||$('guide').open||$('top').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),i=e.code.startsWith('Digit')?+e.code[5]-1:-1,K=Object.keys(TOWERS);
  if(i>=0&&K[i])choose(K[i]);else if(k===' '){e.preventDefault();if(!e.repeat)go()}else if(k==='u')doUp();else if(k==='r')doFix();else if(k==='p'){paused=!paused;hud()}else if(k==='escape'){pick=sel=null;info()}});
-addEventListener('keyup',e=>{if(e.key===' '&&playing&&!$('guide').open)e.preventDefault()});
+addEventListener('keyup',e=>{if(e.key===' '&&playing&&!$('guide').open&&!$('top').open)e.preventDefault()});
 
 function fit(){const r=stage.getBoundingClientRect(),w=Math.max(280,Math.min(r.width,innerWidth<900?1e9:r.height*W/H)),d=Math.min(2,devicePixelRatio||1),cw=Math.round(w*d);cv.style.width=w+'px';cv.style.height=w*H/W+'px';if(cv.width!==cw||!wood){cv.width=cw;cv.height=Math.round(cw*H/W);scale=cw/W;glc.width=Math.min(1920,cw);glc.height=Math.round(glc.width*H/W);gl?.viewport(0,0,glc.width,glc.height);forest()}}
 const ro=new ResizeObserver(fit);
