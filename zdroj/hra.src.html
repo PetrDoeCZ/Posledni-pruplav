@@ -70,9 +70,9 @@ const FOES={
  obrnenec:{n:'Obrněnec',hp:540,v:37,arm:9,gold:30,life:3,L:74,B:20,d:'Silný pancíř, kulomet nestačí.'},
  torpedo:{n:'Torpédoborec',hp:360,v:73,arm:5,gold:26,life:3,L:70,B:13,d:'Rychlý a pancéřovaný.'},
  atom:{n:'Atomová ponorka',hp:620,v:45,arm:6,gold:45,life:3,L:86,B:14,sub:1,d:'Velká ponorka s pancířem.'},
- letadlo:{n:'Letadlová loď',hp:2250,v:31,arm:7,gold:120,life:8,L:116,B:29,boss:1,air:1,d:'Vypouští letadla, která bombardují tvoje zbraně. Sestřel je hlavně kulomety.'},
+ letadlo:{n:'Letadlová loď',hp:1690,v:31,arm:7,gold:120,life:8,L:116,B:29,boss:1,air:1,d:'Vypouští letadla, která bombardují tvoje zbraně. Sestřel je hlavně kulomety.'},
  bitva:{n:'Bitevní loď',hp:4600,v:27,arm:14,gold:300,life:15,L:126,B:26,boss:1,d:'Nejtěžší loď. Mráz na ni působí jen napůl.'},
- sabot:{n:'Sabotážní loď',hp:520,v:165,arm:16,cold:.5,gold:24,life:2,L:34,B:10,d:'Extra rychlá a silně obrněná. Vysadí záškodníky, kteří zničí zbraň nekrytou kulometem.'},
+ sabot:{n:'Sabotážní loď',hp:230,v:165,arm:7,cold:.5,gold:24,life:1,L:34,B:10,d:'Extra rychlá a obrněná. Vysadí záškodníky, kteří zničí zbraň nekrytou kulometem.'},
  zaskodnik:{n:'Záškodník',arm:0,gold:2,life:0,L:9,B:9,man:1},
  letoun:{n:'Letadlo',hp:34,v:150,arm:0,gold:5,life:0,L:18,B:14,plane:1,d:'Shazuje bomby na zbraně.'}};
 const AA={kulomet:1,delo:.5,rail:1},CARRIER={every:5.5,max:4,bombs:2,dmg:34},CREW={n:3,hp:14,raft:44,run:25,plant:3.5};
@@ -143,7 +143,7 @@ const longi=(a,b)=>(FOES[a.k].L+FOES[b.k].L)/2+GAP,side=(a,b)=>(FOES[a.k].B+FOES
 const dist=(a,b)=>{const o=(a.off+b.off)/2,i=Math.max(0,Math.min(N-1,(a.d+b.d)/8|0));return Math.abs(b.d-a.d)*Math.max(.35,1-Math.max(0,o*bend[i]))};
 function freeLane(S,e,d){const m=lim(e,d),L=FOES[e.k].boss?[0,-8,8]:[0,-10,10,-20,20,-30,30,-40,40,-48,48].sort(()=>Math.random()-.5);
  const T={...e,d};return L.find(o=>{T.off=o;return Math.abs(o)<=m&&S.foes.every(f=>under(S,f)!==under(S,e)||dist(T,f)>longi(e,f)+4||Math.abs(f.off-o)>=side(e,f))})}
-function spawn(S,k,w,d=0){const F=FOES[k],hp=F.hp*hpMul(S,w)*(F.boss?.8:1)*(k==='sabot'?Math.pow(1.1,Math.max(0,Math.min(w,LAST)-9)):1);const e={k,w,hp,max:hp,d,off:0,slow:0,slowT:0,surf:0,up:false,sp:1,v:F.v,vy:0};const o=freeLane(S,e,d);if(o===undefined)return false;e.off=e.lane=o;Object.assign(e,pos(d,e.off));S.foes.push(e);return true}
+function spawn(S,k,w,d=0){const F=FOES[k],hp=F.hp*hpMul(S,w)*(F.boss?.8:1)*(k==='sabot'?Math.pow(1.12,Math.max(0,Math.min(w,LAST)-9)):1);const e={k,w,hp,max:hp,d,off:0,slow:0,slowT:0,surf:0,up:false,sp:1,v:F.v,vy:0};const o=freeLane(S,e,d);if(o===undefined)return false;e.off=e.lane=o;Object.assign(e,pos(d,e.off));S.foes.push(e);return true}
 function sail(S,dt){const all=S.foes;all.sort((a,b)=>b.d-a.d);
  // Zmrazená ponorka se vynoří, jakmile nad ní žádná loď není.
  for(const e of all)if(FOES[e.k].sub){if(e.surf<S.t)e.up=false;else if(!e.up)e.up=!all.some(f=>f!==e&&!under(S,f)&&dist(e,f)<longi(e,f)-3&&Math.abs(f.off-e.off)<side(e,f)-3)}
@@ -176,13 +176,14 @@ const nearD=t=>{if(t.pd===undefined||t.pm!==map){let m=1e9;t.pm=map;for(let i=20
 function sabotage(S,e,dt){if(e.done)return;if(e.unload>0){e.unload-=dt;if(e.unload<=0){e.done=true;S.men.push({k:'zaskodnik',raft:true,x:e.x,y:e.y,a:e.a,hp:CREW.hp*CREW.n,max:CREW.hp*CREW.n,tg:e.tg,plant:0});S.ev.push({k:'land',t:e.tg})}return}
  if(e.tg&&(dead(e.tg)||!S.towers.includes(e.tg)))e.tg=null;
  if(!e.tg){const c=S.towers.filter(t=>!dead(t)&&nearD(t)>e.d+90&&t.gap<170),u=c.filter(t=>!guarded(S,t)),o=u.length?u:c;if(!o.length)return;o.sort((a,b)=>nearD(a)-nearD(b));e.tg=o[Math.random()*Math.min(o.length,5)|0]}
- const D=nearD(e.tg)-e.d;if(D<150){const p=pos(e.tg.pd);e.lane=Math.sign((e.tg.y-p.y)*Math.cos(p.a)-(e.tg.x-p.x)*Math.sin(p.a))*lim(e,e.d);e.think=.3}if(D<8)e.unload=.8}
+ const D=nearD(e.tg)-e.d;if(D<150){const p=pos(e.tg.pd);e.lane=Math.sign((e.tg.y-p.y)*Math.cos(p.a)-(e.tg.x-p.x)*Math.sin(p.a))*lim(e,e.d);e.think=.3}if(D<8)e.unload=1.6}
 function sneak(S,dt){const add=[];for(const m of S.men){if(m.hp<=0)continue;if(!m.tg||dead(m.tg)||!S.towers.includes(m.tg)){m.tg=S.towers.filter(t=>!dead(t)&&Math.hypot(t.x-m.x,t.y-m.y)<130&&!m.raft)[0];if(!m.tg){m.hp=0;m.gone=true;continue}m.plant=0}
   const X=m.tg.x+(m.ox||0),Y=m.tg.y+(m.oy||0),D=Math.hypot(X-m.x,Y-m.y);m.a=Math.atan2(Y-m.y,X-m.x);const go=Math.min(D,(m.raft?CREW.raft:CREW.run)*dt);
   if(D>1){m.x+=Math.cos(m.a)*go;m.y+=Math.sin(m.a)*go}else{m.a=Math.atan2(m.tg.y-m.y,m.tg.x-m.x);m.plant+=dt;if(m.plant>=CREW.plant){const t=m.tg;S.towers=S.towers.filter(o=>o!==t);S.ev.push({k:'sabo',t});for(const o of S.men)if(o.tg===t){o.hp=0;o.gone=true}}}
   if(m.raft&&(shore(m.x,m.y)>1||D<30)){m.gone=true;const live=Math.ceil(m.hp/CREW.hp);m.hp=0;for(let i=0;i<live;i++){const b=m.a+Math.PI+(i-1)*.75;add.push({k:'zaskodnik',x:m.x+(i-1)*5,y:m.y+(i%2)*5,a:m.a,hp:CREW.hp,max:CREW.hp,tg:m.tg,plant:0,ox:Math.cos(b)*25,oy:Math.sin(b)*25})}}}
  S.men=S.men.filter(m=>m.hp>0).concat(add)}
-function vel(S,e){const F=FOES[e.k];return F.v*(e.unload>0?.1:1)*(e.slowT>S.t?1-e.slow*(F.boss?.5:F.cold||1):1)}
+// Sabotážní loď před cílem včas brzdí, aby u něj opravdu zastavila.
+function vel(S,e){const F=FOES[e.k];return Math.min(F.v*(e.unload>0?.04:1),e.tg&&!e.done&&!(e.unload>0)?Math.sqrt(Math.max(0,nearD(e.tg)-e.d)*240)+14:1e9)*(e.slowT>S.t?1-e.slow*(F.boss?.5:F.cold||1):1)}
 function fire(S,t,e){const T=TOWERS[t.k],l=t.l,dmg=T.dmg[l];S.ev.push({k:'fire',t});
  if(t.k==='delo')S.shots.push({k:'delo',x:t.x+Math.cos(t.a)*24,y:t.y+Math.sin(t.a)*24,e,t,dmg});
  else if(t.k==='kulomet'){S.ev.push({k:'trace',t,x:e.x,y:e.y});hurt(S,e,dmg,t)}
@@ -192,7 +193,7 @@ function fire(S,t,e){const T=TOWERS[t.k],l=t.l,dmg=T.dmg[l];S.ev.push({k:'fire',
 function fly(S,dt){const alive=S.towers.filter(t=>!dead(t));
  for(const p of S.air){p.t+=dt;p.v=Math.min(FOES.letoun.v,p.v+70*dt);p.z=Math.min(32,p.z+18*dt);
   if(p.tg&&(dead(p.tg)||!S.towers.includes(p.tg)))p.tg=null;
-  if(!p.tg&&p.n>0&&alive.length){const o=alive.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,4);p.tg=o[Math.random()*o.length|0];p.t=0}
+  if(!p.tg&&p.n>0&&alive.length){const u=alive.filter(t=>!guarded(S,t)),n=alive.filter(t=>t.k!=='kulomet'),o=(u.length?u:n.length?n:alive).slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,4);p.tg=o[Math.random()*o.length|0];p.t=0}
   let want=null;if(p.away>0)p.away-=dt;else if(p.tg&&p.n>0){want=Math.atan2(p.tg.y-p.y,p.tg.x-p.x);const D=Math.hypot(p.tg.x-p.x,p.tg.y-p.y);if(D<22&&p.z>20){S.bombs.push({x:p.x,y:p.y,z:p.z,x1:p.tg.x,y1:p.tg.y,u:0,dmg:p.dmg});p.n--;p.away=.8+Math.random()*.7;p.tg=null}else if(p.t>7){p.t=0;p.away=1.2}}
   else want=Math.atan2(p.y-H/2,(p.x-W/2)||1);
   if(want!==null){const q=Math.atan2(Math.sin(want-p.a),Math.cos(want-p.a));p.a+=Math.max(-2.3*dt,Math.min(2.3*dt,q))}
@@ -206,7 +207,7 @@ function step(S,dt){if(S.over||S.won)return;S.t+=dt;
  for(const e of S.foes.slice()){const F=FOES[e.k];
   if(F.heal)for(const o of S.foes)if(o!==e&&o.hp>0&&!FOES[o.k].boss&&Math.hypot(o.x-e.x,o.y-e.y)<95)o.hp=Math.min(o.max,o.hp+o.max*F.heal*dt);
   if(F.air&&e.d>40&&e.d<LEN-10&&(e.sp-=dt)<=0){e.nl=(e.nl||0)+1;e.sp=e.nl<3?2.2:CARRIER.every;if(S.air.filter(p=>p.home===e).length<CARRIER.max){const hp=34*hpMul(S,e.w);S.air.push({k:'letoun',home:e,w:e.w,hp,max:hp,x:e.x,y:e.y,z:4,a:e.a,v:45,t:0,n:CARRIER.bombs,away:1.1,tg:null,dmg:CARRIER.dmg*(1+Math.max(0,e.w-10)*.05)*DIFF[S.diff].hp});S.ev.push({k:'launch',e})}}
-  if(e.d>=LEN+F.L/2+12){e.hp=0;if(e.done)continue;S.lives=Math.max(0,S.lives-F.life);S.ev.push({k:'leak',e,n:F.life});if(!S.lives){S.over=true;S.run=false;S.ev.push({k:'over'});return}}}
+  if(e.d>=LEN+F.L/2+12){e.hp=0;S.lives=Math.max(0,S.lives-F.life);S.ev.push({k:'leak',e,n:F.life});if(!S.lives){S.over=true;S.run=false;S.ev.push({k:'over'});return}}}
  for(const e of S.foes)if(e.k==='sabot'&&e.hp>0)sabotage(S,e,dt);
  sneak(S,dt);fly(S,dt);
  for(const t of S.towers){if(dead(t))continue;t.cd-=dt;const e=target(S,t);if(!e)continue;t.a=Math.atan2(e.y-t.y,e.x-t.x);if(t.cd<=0){t.cd=1/TOWERS[t.k].rate[t.l];fire(S,t,e)}}
@@ -376,9 +377,9 @@ function events(){for(const v of S.ev){const e=v.e,t=v.t;
  if(v.k==='boom'){snd('boom');add('boom',{x:v.x,y:v.y,r:v.r,w:v.water},.8)}
  if(v.k==='hurt'){snd('leak');stale=true}
  if(v.k==='down'){snd('kill');shake=8;boom(t.x,t.y,30,1);for(let i=0;i<5;i++)puff(t.x,t.y,(Math.random()-.5)*30,-25,14,.7,2);toast(`${TOWERS[t.k].n}: vyřazeno z boje. Klikni na zbraň a oprav ji.`);stale=true}
- if(v.k==='land'){snd('leak');toast(`Záškodníci míří k cíli: ${TOWERS[t.k].n}!`+(TD.guarded(S,t)?'':' Nekryje ji žádný kulomet.'))}
+ if(v.k==='land'){snd('leak');toast(`Záškodníci míří k cíli: ${TOWERS[t.k].n}!`+(TD.guarded(S,t)?' Kryje ji kulomet.':' Nekryje ji žádný kulomet.'))}
  if(v.k==='sabo'){snd('kill');shake=12;boom(t.x,t.y,38,1.1);boom(t.x+9,t.y-7,22,.8);for(let i=0;i<7;i++)puff(t.x,t.y,(Math.random()-.5)*40,-30,16,.7,2.4);toast(`Záškodníci zničili zbraň: ${TOWERS[t.k].n}.`);if(sel===t)sel=null;forest();stale=true}
- if(v.k==='kill'&&FOES[e.k].man){if(e.raft)boom(e.x,e.y,14,.6,1);else puff(e.x,e.y,4,-8,5,.6,.7);add('txt',{x:e.x,y:e.y-12,s:'+'+v.gold,c:'#ffd45e'},.9)}
+ if(v.k==='kill'&&FOES[e.k].man){if(!S.men.some(m=>m.hp>0&&m.tg===e.tg))toast('Kulomet zneškodnil záškodníky.');if(e.raft)boom(e.x,e.y,14,.6,1);else puff(e.x,e.y,4,-8,5,.6,.7);add('txt',{x:e.x,y:e.y-12,s:'+'+v.gold,c:'#ffd45e'},.9)}
  else if(v.k==='kill'&&FOES[e.k].plane){snd('kill');add('crash',{x:e.x,y:e.y,a:e.a},.8);boom(e.x,e.y-e.z*.47,9,.5);add('txt',{x:e.x,y:e.y-34,s:'+'+v.gold,c:'#ffd45e'},1)}
  else if(v.k==='kill'){const F=FOES[e.k];snd('kill');add('sink',{x:e.x,y:e.y,a:e.a,s:e.k},1.3);add('boom',{x:e.x,y:e.y,r:F.L*.55},.95);add('txt',{x:e.x,y:e.y-14,s:'+'+v.gold,c:'#ffd45e'},1);for(let i=0;i<5;i++)puff(e.x+(Math.random()-.5)*F.L*.5,e.y,(Math.random()-.5)*30+12,-25-Math.random()*20,F.L*.2,.6,1.8);if(F.boss)shake=14}
  if(v.k==='leak'){snd('leak');shake=8;add('txt',{x:TD.TUNNEL[0],y:TD.TUNNEL[1]-34,s:'−'+v.n+(v.n===1?' život':v.n<5?' životy':' životů'),c:'#ff8a78'},1.6)}
