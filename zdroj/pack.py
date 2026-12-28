@@ -21,7 +21,7 @@ def strip(n,c,**k):
     for i,q in enumerate(im):S.paste(q,(i*w,0))
     return b64(S,quality=82,alpha_quality=85,method=4)
 A['outcrop']=strip('outcrop',6);A['boulder']=strip('boulder',10);A['house']=strip('house',5);
-A['man']=strip('man',16)
+A['man']=strip('man',16);A['flag']=b64(clean(Image.open(f'{O}/o/flag.png')),quality=90,alpha_quality=92,method=4)
 A['s_dron']=sheet([f'dron_{i:02d}'for i in range(24)],6)
 A['s_letoun']=sheet([f'jet_{i:02d}'for i in range(24)],6)
 s=open(SRC).read();assert s.count('/*ASSETS*/')==1;s=s.replace('/*ASSETS*/','const ASSETS='+json.dumps(A,indent=0)+';');open(OUT,'w').write(s);print({k:len(v)//1024 for k,v in A.items()},len(s)//1024,'KB')
