@@ -1,0 +1,18 @@
+# Poslední průplav
+
+Česká tower defence hra pro PC v prohlížeči. Nepřátelské lodě a ponorky se snaží utéct tunelem ve skále a tvým úkolem je zastavit je.
+
+## Spuštění
+Stáhni `index.html` a otevři ho v prohlížeči. Nic se neinstaluje.
+
+## Co ve hře je
+- 20 vln a potom nekonečný režim, tři obtížnosti
+- původní průplav nebo náhodně generované mapy
+- šest zbraní po čtyřech úrovních: dělo, kulomet, mrazicí věž, hlubinné pumy, moždíř a railgun
+- ponorky, letadlová loď s bombardéry a sabotážní loď se záškodníky
+
+## Ovládání
+Myš, klávesy 1 až 6 (výběr zbraně), mezerník (další vlna), U (vylepšit), R (opravit), P (pauza), Esc (zrušit výběr).
+
+## Úpravy
+Zdroj je ve složce `zdroj`, postup sestavení popisuje `zdroj/README.md`.
