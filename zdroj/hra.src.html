@@ -475,7 +475,7 @@ function badge(i){const G='#ffd45e',star=(x,y,r,c)=>`<path fill="${c}" d="M${Arr
 
 // ---------- denní TOP 10 ----------
 // DB je ID projektu ve Firebase (není tajné, zápis hlídají pravidla ve firestore.rules). Prázdné = jen tento prohlížeč.
-const DB='',TZ='Europe/Prague',BKEY='hormuz-top10',NKEY='hormuz-jmeno';
+const DB='strait-of-hormuz-13407',TZ='Europe/Prague',BKEY='hormuz-top10',NKEY='hormuz-jmeno';
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ}).format(new Date()),dayTxt=()=>new Intl.DateTimeFormat('cs-CZ',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date());
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const local={load(){const o=ls.get(BKEY);return o&&o.day===today()&&Array.isArray(o.rows)?o.rows:[]},save(e){const a=local.load().filter(q=>q.id!==e.id);a.push(e);a.sort((x,y)=>y.body-x.body);ls.set(BKEY,{day:today(),rows:a.slice(0,10)})}};
