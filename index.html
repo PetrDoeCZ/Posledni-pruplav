@@ -14,7 +14,7 @@ p{margin:0}
 button{color:var(--ink);background:var(--up);border:0;border-radius:6px;min-height:44px;padding:0 14px;font-size:18px;cursor:pointer;touch-action:manipulation}
 button:hover:not(:disabled){background:#24747d}button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.main{background:var(--red)!important;font-size:21px;min-height:52px}.main:hover:not(:disabled){background:#f2553f!important}
+.main{background:var(--red)!important;font-size:21px;min-height:52px}.main:hover:not(:disabled){background:#f2553f!important}#go.cd{background:#24757d!important;font-variant-numeric:tabular-nums}#go.cd:hover{background:#2f8a93!important}
 #app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:8px 16px;background:var(--panel)}
 h1{font-size:28px}
@@ -263,7 +263,7 @@ const ASSETS={
 {
 const {W,H,TOWERS,FOES,DIFF}=TD,$=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,PI2=Math.PI*2,KEY='posledni-majak-1';
-let S=TD.create(),speed=1,paused=false,playing=false,pick=null,sel=null,mouse=null,fx=[],scale=1,wood=null,shake=0,time=0,saved=null,diff='stredni',muted=false;
+let S=TD.create(),speed=1,paused=false,playing=false,pick=null,sel=null,mouse=null,fx=[],scale=1,wood=null,shake=0,time=0,saved=null,diff='stredni',muted=false,wait=0;const PAUZA=5; // odpočet do další vlny ve vteřinách skutečného času
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},set(o){try{o?localStorage.setItem(KEY,JSON.stringify(o)):localStorage.removeItem(KEY)}catch{}}};
 
 // ---------- zvuk ----------
@@ -416,7 +416,7 @@ function events(){for(const v of S.ev){const e=v.e,t=v.t;
  else if(v.k==='kill'&&FOES[e.k].plane){snd('kill');add('crash',{x:e.x,y:e.y,a:e.a},.8);boom(e.x,e.y-e.z*.47,9,.5);add('txt',{x:e.x,y:e.y-34,s:'+'+v.gold,c:'#ffd45e'},1)}
  else if(v.k==='kill'){const F=FOES[e.k];snd('kill');add('sink',{x:e.x,y:e.y,a:e.a,s:e.k},1.3);add('boom',{x:e.x,y:e.y,r:F.L*.55},.95);add('txt',{x:e.x,y:e.y-14,s:'+'+v.gold,c:'#ffd45e'},1);for(let i=0;i<5;i++)puff(e.x+(Math.random()-.5)*F.L*.5,e.y,(Math.random()-.5)*30+12,-25-Math.random()*20,F.L*.2,.6,1.8);if(F.boss)shake=14}
  if(v.k==='leak'){snd('leak');shake=8;add('txt',{x:TD.TUNNEL[0],y:TD.TUNNEL[1]-34,s:'−'+v.n+(v.n===1?' život':v.n<5?' životy':' životů'),c:'#ff8a78'},1.6)}
- if(v.k==='clear'){snd('clear');const n=S.wave+1,u=Object.values(TOWERS).find(T=>T.unlock===n);toast(`Vlna ${S.wave} odražena, +${v.b} mincí.`+(u?` Nově můžeš stavět: ${u.n}.`:''));keep();info()}
+ if(v.k==='clear'){snd('clear');const n=S.wave+1,u=Object.values(TOWERS).find(T=>T.unlock===n);toast(`Vlna ${S.wave} odražena, +${v.b} mincí.`+(u?` Nově můžeš stavět: ${u.n}.`:''));if(!S.won)wait=PAUZA;keep();info()}
  if(v.k==='won'){keep();end(true)}if(v.k==='over'){store.set(null);saved=null;end(false)}}S.ev.length=0;if(stale){stale=false;if(!pick)info()}}
 let stale=false;
 
@@ -437,10 +437,10 @@ function info(){const I=$('info');
   if(hurtN)$('fix').onclick=doFix;
   for(const c of I.querySelectorAll('canvas')){const x=c.getContext('2d'),s=Math.min(2.7,225/FOES[c.dataset.f].L);x.imageSmoothingQuality='high';x.translate(126,62);x.scale(s,s);ship(x,c.dataset.f,-.12)}}
  hs='';hud()}
-let hs='';function hud(){const s=[S.lives,S.money,S.wave,S.q.length,S.run,S.over,S.won,playing,pick,sel&&sel.l,paused,speed,S.foes.length>0,S.towers.length,S.towers.reduce((a,t)=>a+t.hp,0)].join();if(s===hs)return;hs=s;
+let hs='';function hud(){const s=[S.lives,S.money,S.wave,S.q.length,S.run,S.over,S.won,playing,pick,sel&&sel.l,paused,speed,S.foes.length>0,S.towers.length,S.towers.reduce((a,t)=>a+t.hp,0),Math.ceil(wait)].join();if(s===hs)return;hs=s;
  $('lives').textContent=S.lives;$('money').textContent=S.money;$('wave').textContent=S.wave<=TD.LAST&&!S.endless?`${S.wave} / ${TD.LAST}`:S.wave;
  for(const b of $('shop').children){const k=b.dataset.k,T=TOWERS[k],u=TD.unlocked(S,k);b.className=(u?'':'lock ')+(pick===k?'on':'');b.style.opacity=u&&S.money>=T.cost?1:.6;b.lastChild.textContent=u?T.cost+' mincí':'od vlny '+T.unlock}
- const G=$('go');G.disabled=!playing||!TD.canStart(S);G.textContent=S.q.length?`Vlna ${S.wave} připlouvá`:S.run?`Vlna ${S.wave+1} hned, +${17+S.wave*2}`:`Spustit vlnu ${S.wave+1}`;
+ const G=$('go');G.disabled=!playing||!TD.canStart(S);G.textContent=S.q.length?`Vlna ${S.wave} připlouvá`:S.run?`Vlna ${S.wave+1} hned, +${17+S.wave*2}`:wait>0?`Další vlna ${S.wave+1} za ${Math.ceil(wait)}`:`Spustit vlnu ${S.wave+1}`;G.classList.toggle('cd',wait>0);G.title=wait>0?'Kliknutím ji spustíš hned':'';
  if(sel&&$('up'))$('up').disabled=!TD.upCost(sel)||S.money<TD.upCost(sel)||TD.dead(sel);
  if($('grd')&&sel){const o=TD.guarded(S,sel);$('grd').textContent=o?'ano':'ne';$('grd').style.color=o?'#9be8a4':'#ff9c8c'}
  if($('hpv')&&sel)$('hpv').textContent=`${Math.ceil(Math.max(0,sel.hp))} / ${TD.hpOf(sel)}`;if($('sell')&&sel)$('sell').textContent='Prodat za '+TD.sellVal(sel);
@@ -449,25 +449,25 @@ let hs='';function hud(){const s=[S.lives,S.money,S.wave,S.q.length,S.run,S.over
 function doFix(){if(!playing)return;let n=0;for(const t of sel?[sel]:S.towers.slice().sort((a,b)=>TD.dead(b)-TD.dead(a)||TD.fixCost(a)-TD.fixCost(b)))if(TD.fix(S,t))n++;if(n){snd('build');if(!S.run)keep();info()}}
 function doUp(){if(sel&&TD.upgrade(S,sel)){snd('build');if(!S.run)keep();info()}}
 function doSell(){if(sel){TD.sell(S,sel);sel=null;forest();if(!S.run)keep();info()}}
-function go(){if(playing&&TD.startWave(S)){paused=false;if(!sel&&!pick)info();hud()}}
+function go(){if(playing&&TD.startWave(S)){paused=false;wait=0;if(!sel&&!pick)info();hud()}}
 
 // ---------- úvod a konec ----------
 function show(h){$('card').innerHTML=h;$('ov').hidden=false;stage.classList.add('ov');playing=false;pick=null;sel=null;info()}
-function start(s){S=s;TD.setMap(S.map);scenery();playing=true;paused=false;fx=[];wake=[];sel=pick=null;$('ov').hidden=true;stage.classList.remove('ov');fit();forest();info();if(!S.run)keep()}
+function start(s){S=s;TD.setMap(S.map);scenery();playing=true;paused=false;wait=0;fx=[];wake=[];sel=pick=null;$('ov').hidden=true;stage.classList.remove('ov');fit();forest();info();if(!S.run)keep()}
 let mapNo=0;
 function view(){if(playing)return;S=TD.create(diff,mapNo);fx=[];wake=[];scenery();info();const m=$('mini');if(!m)return;const c=m.getContext('2d');c.fillStyle='#6f7f3f';c.fillRect(0,0,320,180);for(const[a,f]of[[6,'#c9bb9a'],[0,'#1f7383']]){c.fillStyle=f;for(let i=0;i<TD.N;i+=2){c.beginPath();c.arc(TD.px[i]/4,TD.py[i]/4,(TD.hw[i]+a)/4,0,PI2);c.fill()}}const[x,y]=TD.TUNNEL;c.fillStyle='#5d625a';c.beginPath();c.roundRect(x/4-27,y/4-31,54,33,9);c.fill();c.fillStyle='#e9eeea';c.fillRect(x/4-17,y/4-4,34,6);c.fillStyle='#071315';c.fillRect(x/4-13,y/4-2,26,5);
  $('m0').setAttribute('aria-pressed',!mapNo);$('m1').setAttribute('aria-pressed',!!mapNo);$('m1').textContent=mapNo?'Jiný náhodný':'Náhodný';$('mno').textContent=mapNo?`Průplav č. ${mapNo}`:'Původní průplav'}
-function menu(){const c=saved||store.get();show(`<h2>Ubraň poslední průplav</h2><p>Nepřátelské lodě a ponorky chtějí utéct tunelem ve skále. Stav na březích děla, zmrazuj, vylepšuj a vydrž 20 vln.</p>
+function menu(){const c=saved||store.get();show(`<h2>Ubraň poslední průplav</h2><p>Nepřátelské lodě a ponorky chtějí utéct tunelem ve skále. Stav na březích děla, zmrazuj, vylepšuj a vydrž 20 vln. Po odražení vlny máš 5 vteřin, než připluje další.</p>
  <div id="diff">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="${k===diff}">${d.n}<small>${d.lives} životů, ${d.money} mincí</small></button>`).join('')}</div>
  <div id="maps"><canvas id="mini" width="320" height="180" aria-label="Náhled průplavu"></canvas><div><b id="mno"></b><button id="m0">Původní</button><button id="m1">Náhodný</button></div></div>
  <div class="row"><button id="new" class="main">Začít hru</button>${c?`<button id="cont" style="min-height:52px">Pokračovat od vlny ${c.wave+1}</button>`:''}</div>
- <p style="font-size:15px;color:var(--dim)">Klávesy: 1 až 6 vybírají věž, mezerník spustí vlnu, U vylepší, R opraví, P zapne pauzu.</p>`);
+ <p style="font-size:15px;color:var(--dim)">Klávesy: 1 až 6 vybírají věž, mezerník spustí vlnu hned, U vylepší, R opraví, P zapne pauzu.</p>`);
  for(const b of $('diff').children)b.onclick=()=>{diff=b.dataset.d;for(const o of $('diff').children)o.setAttribute('aria-pressed',o===b)};
  mapNo=S.map;view();$('m0').onclick=()=>{mapNo=0;view()};$('m1').onclick=()=>{mapNo=1+Math.floor(Math.random()*99999);view()};
  $('new').onclick=()=>{start(TD.create(diff,mapNo));toast('Vyber dělo a postav ho na břeh.')};if(c)$('cont').onclick=()=>{const l=TD.load(c);if(!l)return toast('Uloženou hru se nepodařilo načíst.');if(l.wave>=TD.LAST)l.endless=true;start(l);if(l.back)toast(`Průplav je teď širší. Zbraně, které by stály ve vodě, jsou zpět v mincích (${l.back}).`)}}
 function end(w){show(w?`<h2>Průplav ubráněn</h2><p>Všech ${TD.LAST} vln je odraženo. Potopená plavidla: ${S.kills}. Zbývající životy: ${S.lives}.</p><div class="row"><button id="inf" class="main">Pokračovat bez konce</button><button id="again" style="min-height:52px">Nová hra</button></div>`
  :`<h2>Průplav padl</h2><p>Obrana skončila ve vlně ${S.wave}. Potopená plavidla: ${S.kills}.</p><div class="row"><button id="again" class="main">Zkusit znovu</button></div>`);
- $('again').onclick=menu;if(w)$('inf').onclick=()=>{S.won=false;S.endless=true;start(S)}}
+ $('again').onclick=menu;if(w)$('inf').onclick=()=>{S.won=false;S.endless=true;start(S);wait=PAUZA}}
 
 // ---------- ovládání ----------
 const at=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
@@ -486,7 +486,7 @@ addEventListener('keyup',e=>{if(e.key===' '&&playing)e.preventDefault()});
 
 function fit(){const r=stage.getBoundingClientRect(),w=Math.max(280,Math.min(r.width,innerWidth<900?1e9:r.height*W/H)),d=Math.min(2,devicePixelRatio||1),cw=Math.round(w*d);cv.style.width=w+'px';cv.style.height=w*H/W+'px';if(cv.width!==cw||!wood){cv.width=cw;cv.height=Math.round(cw*H/W);scale=cw/W;glc.width=Math.min(1920,cw);glc.height=Math.round(glc.width*H/W);gl?.viewport(0,0,glc.width,glc.height);forest()}}
 const ro=new ResizeObserver(fit);
-let last=0,acc=0;function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;if(!paused){time+=dt;if(playing){acc+=dt*speed;while(acc>=1/60){acc-=1/60;TD.step(S,1/60)}events();wakes(dt*speed);if(!calm)for(const e of S.foes){const F=FOES[e.k];if(F.sub||e.k==='clun'||e.k==='plachta'||S.foes.length>30)continue;if((e.pf=(e.pf||Math.random())-dt)<0){e.pf=.22;const o=-F.L*.12;puff(e.x+Math.cos(e.a)*o,e.y+Math.sin(e.a)*o-7,12,-16,F.B*.22,.2,1.8)}}}for(const f of fx)f.t+=dt*Math.max(1,speed*.7);fx=fx.filter(f=>f.t<f.T);shake=Math.max(0,shake-dt*30)}
+let last=0,acc=0;function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;if(!paused){time+=dt;if(playing){acc+=dt*speed;while(acc>=1/60){acc-=1/60;TD.step(S,1/60)}events();if(playing&&wait>0&&(wait-=dt)<=0){wait=0;go()}wakes(dt*speed);if(!calm)for(const e of S.foes){const F=FOES[e.k];if(F.sub||e.k==='clun'||e.k==='plachta'||S.foes.length>30)continue;if((e.pf=(e.pf||Math.random())-dt)<0){e.pf=.22;const o=-F.L*.12;puff(e.x+Math.cos(e.a)*o,e.y+Math.sin(e.a)*o-7,12,-16,F.B*.22,.2,1.8)}}}for(const f of fx)f.t+=dt*Math.max(1,speed*.7);fx=fx.filter(f=>f.t<f.T);shake=Math.max(0,shake-dt*30)}
  const q=S.q.length>0;if(q!==frame.q){frame.q=q;if(!sel&&!pick)info()}hud();draw();requestAnimationFrame(frame)}
 function boot(d){const s=d&&d.playing&&TD.load(d.save);saved=d&&d.save||null;fit();ro.observe(stage);if(s){speed=d.speed||1;start(s)}else menu();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({playing,speed,save:saved}));
