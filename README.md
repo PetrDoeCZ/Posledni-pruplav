@@ -8,7 +8,7 @@ Hraj na https://petrdoecz.github.io/Posledni-pruplav/, nebo stáhni `index.html`
 ## Co ve hře je
 - 20 vln a potom nekonečný režim, tři obtížnosti, další vlna začne sama 5 vteřin po odražení předchozí
 - původní průplav nebo náhodně generované mapy
-- šest zbraní po čtyřech úrovních: dělo, kulomet, mrazicí věž, hlubinné pumy, moždíř a railgun
+- šest zbraní po čtyřech úrovních: dělo, kulomet, mrazicí věž, hlubinné pumy, moždíř a odpalovač dronů
 - hodnost amerického námořnictva na konci hry a denní TOP 10
 - ponorky, letadlová loď s bombardéry a sabotážní loď se záškodníky
 

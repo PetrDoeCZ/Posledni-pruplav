@@ -1,6 +1,6 @@
 from towers import *
 s=reset();s.render.threads_mode='FIXED';s.render.threads=2;catcher(s)
-for k in('delo','kulomet','mraz','pumy','mozdir','rail'):
+for k in('delo','kulomet','mraz','pumy','mozdir'):
     for l in range(5):
         M=Model(s)
         if l==4:

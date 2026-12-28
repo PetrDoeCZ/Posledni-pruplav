@@ -9,7 +9,7 @@ def sheet(fs,cols,**k):
     for i,q in enumerate(im):S.paste(q,(i%cols*w,i//cols*w))
     return b64(S,quality=84,alpha_quality=88,method=4)
 for k in'sabot raft clun plachta korveta ponorka oprav obrnenec torpedo atom letadlo bitva'.split():A['s_'+k]=sheet([f'{k}_{i:02d}'for i in range(24)],6)
-for k in'delo kulomet pumy mozdir rail'.split():A['t_'+k]=sheet([f'T{k}{l}_{i:02d}'for l in range(4)for i in range(16)],16)
+for k in'delo kulomet pumy mozdir dron'.split():A['t_'+k]=sheet([f'T{k}{l}_{i:02d}'for l in range(4)for i in range(16)],16)
 A['t_mraz']=sheet([f'Tmraz{l}_00'for l in range(4)],4);A['base']=sheet(['Tdelo4_00','Tmraz4_00'],2);A['trees']=sheet([f'tree_{i:02d}'for i in range(12)],12)
 for n in('boom','splash','foam'):A[n]=b64(Image.open(f'{O}/o/fx_{n}.png'),quality=80,alpha_quality=85)
 br=lambda im:Image.fromarray(np.dstack([(np.clip((np.asarray(im.convert('RGB')).astype('f')/255)**.88*1.06,0,1)*255).astype('u1')]+([np.asarray(im)[...,3]] if im.mode=='RGBA' else [])))
@@ -22,5 +22,6 @@ def strip(n,c,**k):
     return b64(S,quality=82,alpha_quality=85,method=4)
 A['outcrop']=strip('outcrop',6);A['boulder']=strip('boulder',10);A['house']=strip('house',5);
 A['man']=strip('man',16)
+A['s_dron']=sheet([f'dron_{i:02d}'for i in range(24)],6)
 A['s_letoun']=sheet([f'jet_{i:02d}'for i in range(24)],6)
 s=open(SRC).read();assert s.count('/*ASSETS*/')==1;s=s.replace('/*ASSETS*/','const ASSETS='+json.dumps(A,indent=0)+';');open(OUT,'w').write(s);print({k:len(v)//1024 for k,v in A.items()},len(s)//1024,'KB')

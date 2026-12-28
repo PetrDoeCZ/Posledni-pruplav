@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Strait of Hormuz</title>
-<meta name="claude:search" content="Strait of Hormuz, česká tower defence hra v prohlížeči. Původním nebo náhodně vygenerovaným průplavem proplouvají ve 20 vlnách stále odolnější lodě a ponorky, letadlová loď vysílá letadla, sabotážní loď vysazuje záškodníky a hráč na březích staví, opravuje a vylepšuje děla, kulomety, mrazicí věže, hlubinné pumy, moždíře a railguny. Pohled shora na realisticky vykreslený průplav mezi dvěma moři, ovládání myší i klávesami.">
+<meta name="claude:search" content="Strait of Hormuz, česká tower defence hra v prohlížeči. Původním nebo náhodně vygenerovaným průplavem proplouvají ve 20 vlnách stále odolnější lodě a ponorky, letadlová loď vysílá letadla, sabotážní loď vysazuje záškodníky a hráč na březích staví, opravuje a vylepšuje děla, kulomety, mrazicí věže, hlubinné pumy, moždíře a odpalovače dronů. Pohled shora na realisticky vykreslený průplav mezi dvěma moři, ovládání myší i klávesami.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -72,7 +72,7 @@ const TOWERS={
  mraz:{n:'Mrazicí věž',hp:140,cost:150,up:[120,220,360],unlock:3,range:[100,110,122,135],dmg:[2,5,10,18],rate:[1,1,1,1],slow:[.35,.43,.51,.58],d:'Zpomaluje vše v dosahu. Od 3. úrovně donutí ponorky vynořit se.'},
  pumy:{n:'Hlubinné pumy',hp:130,cost:120,up:[110,220,420],unlock:5,range:[125,135,147,160],dmg:[64,120,220,400],rate:[.75,.8,.9,1],splash:[44,48,54,62],d:'Ničí jen ponorky, a to i pod hladinou. Lodě nezasáhne.'},
  mozdir:{n:'Moždíř',hp:150,cost:280,up:[240,440,800],unlock:7,range:[235,250,270,295],min:75,dmg:[60,115,210,380],rate:[.42,.46,.5,.56],splash:[54,60,68,78],d:'Plošný výbuch na velkou dálku. Nablízko nestřílí.'},
- rail:{n:'Railgun',hp:170,cost:560,up:[480,850,1500],unlock:11,range:[260,280,300,330],dmg:[210,390,700,1250],rate:[.45,.5,.55,.6],pierce:true,d:'Prostřelí celou řadu lodí i letadla a ignoruje pancíř.'}};
+ dron:{n:'Odpalovač dronů',hp:170,cost:560,up:[480,850,1500],unlock:11,range:[260,280,300,330],dmg:[230,420,750,1330],rate:[.5,.55,.6,.66],splash:[36,40,44,50],d:'Drony si samy hledají lodě a útočí shora, kde pancíř nechrání. Na letadla neútočí.'}};
 const FOES={
  clun:{n:'Člun',hp:32,v:86,arm:0,gold:6,life:1,L:30,B:11,d:'Rychlý, ale křehký.'},
  plachta:{n:'Plachetnice',hp:75,v:56,arm:0,gold:9,life:1,L:42,B:13,d:'Pomalejší a pevnější.'},
@@ -84,10 +84,10 @@ const FOES={
  atom:{n:'Atomová ponorka',hp:620,v:45,arm:6,gold:45,life:3,L:86,B:14,sub:1,d:'Velká ponorka s pancířem.'},
  letadlo:{n:'Letadlová loď',hp:1690,v:31,arm:7,gold:120,life:8,L:116,B:29,boss:1,air:1,d:'Vypouští letadla, která bombardují tvoje zbraně. Sestřel je hlavně kulomety.'},
  bitva:{n:'Bitevní loď',hp:4600,v:27,arm:14,gold:300,life:15,L:126,B:26,boss:1,d:'Nejtěžší loď. Mráz na ni působí jen napůl.'},
- sabot:{n:'Sabotážní loď',hp:184,v:165,arm:7,cold:.5,gold:24,life:1,L:34,B:10,d:'Extra rychlá a obrněná. Vysadí záškodníky, kteří zničí zbraň nekrytou kulometem.'},
+ sabot:{n:'Sabotážní loď',hp:147,v:132,arm:5.6,cold:.5,gold:24,life:1,L:34,B:10,d:'Extra rychlá a obrněná. Vysadí záškodníky, kteří zničí zbraň nekrytou kulometem.'},
  zaskodnik:{n:'Záškodník',arm:0,gold:2,life:0,L:9,B:9,man:1},
  letoun:{n:'Letadlo',hp:34,v:150,arm:0,gold:5,life:0,L:18,B:14,plane:1,d:'Shazuje bomby na zbraně.'}};
-const AA={kulomet:1,delo:.5,rail:1},CARRIER={every:5.5,max:4,bombs:2,dmg:34},CREW={n:3,hp:14,raft:44,run:25,plant:3.5};
+const AA={kulomet:1,delo:.5},CARRIER={every:5.5,max:4,bombs:2,dmg:34},CREW={n:3,hp:14,raft:44,run:25,plant:3.5};
 // [typ, počet, rozestup v s, začátek v s]
 const WAVES=[[['clun',8,1.6,0]],[['clun',14,.9,0]],[['plachta',8,1.5,0],['clun',6,.8,8]],[['plachta',14,1.1,0]],
 [['korveta',5,2.2,0],['clun',12,.6,6]],[['ponorka',4,3.2,0],['plachta',9,1.1,4]],[['korveta',9,1.6,0],['plachta',10,.9,6],['sabot',1,1,8]],[['ponorka',9,1.6,0],['clun',18,.5,5]],
@@ -201,7 +201,7 @@ function fire(S,t,e){const T=TOWERS[t.k],l=t.l,dmg=T.dmg[l];S.ev.push({k:'fire',
  if(t.k==='delo')S.shots.push({k:'delo',x:t.x+Math.cos(t.a)*24,y:t.y+Math.sin(t.a)*24,e,t,dmg});
  else if(t.k==='kulomet'){S.ev.push({k:'trace',t,x:e.x,y:e.y});hurt(S,e,dmg,t)}
  else if(t.k==='mraz'){for(const o of S.foes)if(canHit(S,t,o)&&Math.hypot(o.x-t.x,o.y-t.y)<=T.range[l]){if(o.slowT<S.t||T.slow[l]>=o.slow){o.slow=T.slow[l];o.slowT=S.t+1.3}if(l>=2)o.surf=S.t+1.3;hurt(S,o,dmg,t,true)}}
- else if(t.k==='rail'){const c=Math.cos(t.a),s=Math.sin(t.a),R=T.range[l]*1.1;for(const o of S.foes.concat(S.air)){const u=(o.x-t.x)*c+(o.y-t.y)*s,p=Math.abs((o.y-t.y)*c-(o.x-t.x)*s);if(canHit(S,t,o)&&u>0&&u<R&&p<17)hurt(S,o,dmg,t,true)}S.ev.push({k:'beam',t,x:t.x+c*R,y:t.y+s*R})}
+ else if(t.k==='dron')S.shots.push({k:'dron',x:t.x+Math.cos(t.a)*8,y:t.y+Math.sin(t.a)*8,a:t.a,v:50,z:5,age:0,e,t,dmg,r:T.splash[l]});
  else{const T0=t.k==='mozdir'?1:.6,p=pos(e.d+e.v*T0,e.off+e.vy*T0);S.shots.push({k:t.k,x0:t.x,y0:t.y,x1:p.x,y1:p.y,x:t.x,y:t.y,u:0,T:T0,t,dmg,r:T.splash[l]})}}
 function fly(S,dt){const alive=S.towers.filter(t=>!dead(t));
  for(const p of S.air){p.t+=dt;p.v=Math.min(FOES.letoun.v,p.v+70*dt);p.z=Math.min(32,p.z+18*dt);
@@ -214,6 +214,14 @@ function fly(S,dt){const alive=S.towers.filter(t=>!dead(t));
  S.air=S.air.filter(p=>p.hp>0);
  S.bombs=S.bombs.filter(b=>{b.u+=dt/.5;b.x+=(b.x1-b.x)*Math.min(1,dt*5);b.y+=(b.y1-b.y)*Math.min(1,dt*5);if(b.u<1)return true;S.ev.push({k:'boom',x:b.x,y:b.y,r:24});
   for(const t of S.towers)if(!dead(t)&&Math.hypot(t.x-b.x,t.y-b.y)<30){t.hp=Math.max(0,t.hp-b.dmg);S.ev.push({k:dead(t)?'down':'hurt',t})}return false})}
+// Dron letí za cílem; když cíl zmizí, najde si jiný, jinak krouží a po čase spadne.
+const DRONE={v:210,z:26,life:14,seek:340};
+function buzz(S,s,dt){s.age+=dt;s.v=Math.min(DRONE.v,s.v+130*dt);
+ if(!s.e||s.e.hp<=0||!S.foes.includes(s.e)||!canHit(S,s.t,s.e)){s.e=null;let bd=DRONE.seek;for(const o of S.foes)if(canHit(S,s.t,o)){const D=Math.hypot(o.x-s.x,o.y-s.y);if(D<bd){bd=D;s.e=o}}}
+ let D=1e9;if(s.e){D=Math.hypot(s.e.x-s.x,s.e.y-s.y);const w=Math.atan2(s.e.y-s.y,s.e.x-s.x)-s.a,q=Math.atan2(Math.sin(w),Math.cos(w)),m=(D<130?8:3.4)*dt;s.a+=Math.max(-m,Math.min(m,q))}else s.a+=1.6*dt;
+ s.z+=(Math.min(DRONE.z,D*.33)-s.z)*Math.min(1,dt*4);s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;
+ if(D<12){hurt(S,s.e,s.dmg,s.t,true);for(const o of S.foes)if(o!==s.e&&canHit(S,s.t,o)&&Math.hypot(o.x-s.x,o.y-s.y)<s.r+FOES[o.k].L*.2)hurt(S,o,s.dmg*.5,s.t,true);S.ev.push({k:'boom',x:s.x,y:s.y,r:s.r*.8});return false}
+ if(s.age>DRONE.life){S.ev.push({k:'boom',x:s.x,y:s.y,r:9});return false}return true}
 function step(S,dt){if(S.over||S.won)return;S.t+=dt;
  for(let i=0;i<S.q.length&&S.q[i].at<=S.t;i++)if(spawn(S,S.q[i].k,S.q[i].w)){S.q.splice(i,1);break}
  sail(S,dt);
@@ -224,14 +232,14 @@ function step(S,dt){if(S.over||S.won)return;S.t+=dt;
  for(const e of S.foes)if(e.k==='sabot'&&e.hp>0)sabotage(S,e,dt);
  sneak(S,dt);fly(S,dt);
  for(const t of S.towers){if(dead(t))continue;t.cd-=dt;const e=target(S,t);if(!e)continue;t.a=Math.atan2(e.y-t.y,e.x-t.x);if(t.cd<=0){t.cd=1/TOWERS[t.k].rate[t.l];fire(S,t,e)}}
- S.shots=S.shots.filter(s=>{if(s.k==='delo'){const D=Math.hypot(s.e.x-s.x,s.e.y-s.y),m=520*dt;if(D<=m+6){hurt(S,s.e,s.dmg,s.t);S.ev.push({k:'hit',x:s.e.x,y:s.e.y});return false}s.x+=(s.e.x-s.x)/D*m;s.y+=(s.e.y-s.y)/D*m;return s.e.hp>0}
+ S.shots=S.shots.filter(s=>{if(s.k==='dron')return buzz(S,s,dt);if(s.k==='delo'){const D=Math.hypot(s.e.x-s.x,s.e.y-s.y),m=520*dt;if(D<=m+6){hurt(S,s.e,s.dmg,s.t);S.ev.push({k:'hit',x:s.e.x,y:s.e.y});return false}s.x+=(s.e.x-s.x)/D*m;s.y+=(s.e.y-s.y)/D*m;return s.e.hp>0}
   s.u+=dt/s.T;s.x=s.x0+(s.x1-s.x0)*s.u;s.y=s.y0+(s.y1-s.y0)*s.u;if(s.u<1)return true;
   for(const e of S.foes.slice()){if(!canHit(S,s.t,e)||Math.hypot(e.x-s.x1,e.y-s.y1)>s.r+FOES[e.k].L*.2)continue;hurt(S,e,s.dmg,s.t)}
   S.ev.push({k:'boom',x:s.x1,y:s.y1,r:s.r,water:s.k==='pumy'});return false});
  S.foes=S.foes.filter(e=>e.hp>0);S.air=S.air.filter(e=>e.hp>0);S.men=S.men.filter(e=>e.hp>0);
- if(S.run&&!S.q.length&&!S.foes.length&&!S.air.length&&!S.men.length&&!S.bombs.length){S.run=false;S.shots=[];const b=70+S.wave*14;S.money+=b;S.ev.push({k:'clear',b});if(S.wave>=LAST&&!S.endless){S.won=true;S.ev.push({k:'won'})}}}
+ if(S.run&&!S.q.length&&!S.foes.length&&!S.air.length&&!S.men.length&&!S.bombs.length){S.run=false;for(const q of S.shots)if(q.k==='dron')S.ev.push({k:'boom',x:q.x,y:q.y-q.z*.47,r:9});S.shots=[];const b=70+S.wave*14;S.money+=b;S.ev.push({k:'clear',b});if(S.wave>=LAST&&!S.endless){S.won=true;S.ev.push({k:'won'})}}}
 const save=S=>({v:1,id:S.id,diff:S.diff,map:S.map,money:S.money,lives:S.lives,wave:S.wave,endless:S.endless,kills:S.kills,towers:S.towers.map(({k,x,y,l,mode,spent,dealt,hp})=>({k,x,y,l,mode,spent,dealt,hp}))});
-function load(o){if(!o||o.v!==1||!DIFF[o.diff]||!Array.isArray(o.towers))return null;const S=create(o.diff,+o.map||0);for(const k of['money','lives','wave','kills'])S[k]=+o[k]||0;S.endless=!!o.endless;S.back=0;if(/^[a-z0-9]{12,24}$/.test(o.id))S.id=o.id;for(const q of o.towers){if(!TOWERS[q.k])continue;const t={...q,cd:0,a:-1.57};t.hp=Number.isFinite(q.hp)?q.hp:hpOf(t);if(shore(t.x,t.y)<17||BLOCK.some(b=>Math.hypot(t.x-b[0],t.y-b[1])<b[2]+14)){S.money+=t.spent;S.back++}else S.towers.push(t)}return S.lives>0?S:null}
+function load(o){if(!o||o.v!==1||!DIFF[o.diff]||!Array.isArray(o.towers))return null;const S=create(o.diff,+o.map||0);for(const k of['money','lives','wave','kills'])S[k]=+o[k]||0;S.endless=!!o.endless;S.back=0;if(/^[a-z0-9]{12,24}$/.test(o.id))S.id=o.id;for(const q of o.towers){if(q.k==='rail'){q.k='dron';q.mode%=3}if(!TOWERS[q.k])continue;const t={...q,cd:0,a:-1.57};t.hp=Number.isFinite(q.hp)?q.hp:hpOf(t);if(shore(t.x,t.y)<17||BLOCK.some(b=>Math.hypot(t.x-b[0],t.y-b[1])<b[2]+14)){S.money+=t.spent;S.back++}else S.towers.push(t)}return S.lives>0?S:null}
 setMap(0);
 return{W,H,LAST,TOWERS,FOES,DIFF,AA,CARRIER,CREW,guarded,get px(){return px},get py(){return py},get hw(){return hw},get N(){return N},get LEN(){return LEN},get BLOCK(){return BLOCK},get EXIT(){return EXIT},setMap,pos,shore,canPlace,waveDef,create,unlocked,build,upCost,upgrade,fixCost,fix,hpOf,dead,sellVal,sell,canStart,startWave,under,step,save,load}})();
 </script>
@@ -249,7 +257,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return
 // ---------- zvuk ----------
 let ac=null;const lastS={};
 function snd(k){if(muted||!ac)return;const n=ac.currentTime;if(n-(lastS[k]||0)<({kulomet:.09,kill:.08}[k]||.05))return;lastS[k]=n;
- const d={delo:[150,50,.16,.16,1],kulomet:[320,160,.05,.05,1],mraz:[1500,700,.25,.03,0],pumy:[90,40,.2,.12,1],mozdir:[100,35,.3,.2,1],rail:[1800,120,.3,.09,0],kill:[110,30,.4,.2,1],boom:[80,30,.35,.16,1],leak:[220,110,.5,.2,0],build:[420,640,.12,.12,0],clear:[520,780,.35,.12,0]}[k];if(!d)return;
+ const d={delo:[150,50,.16,.16,1],kulomet:[320,160,.05,.05,1],mraz:[1500,700,.25,.03,0],pumy:[90,40,.2,.12,1],mozdir:[100,35,.3,.2,1],dron:[190,420,.55,.1,1],kill:[110,30,.4,.2,1],boom:[80,30,.35,.16,1],leak:[220,110,.5,.2,0],build:[420,640,.12,.12,0],clear:[520,780,.35,.12,0]}[k];if(!d)return;
  const v=ac.createGain();v.gain.setValueAtTime(d[3],n);v.gain.exponentialRampToValueAtTime(.0008,n+d[2]);v.connect(ac.destination);
  const o=ac.createOscillator();o.type=d[4]?'triangle':'sine';o.frequency.setValueAtTime(d[0],n);o.frequency.exponentialRampToValueAtTime(d[1],n+d[2]);o.connect(v);o.start(n);o.stop(n+d[2]);
  if(d[4]){const b=ac.createBufferSource();b.buffer=noise;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=d[0]*9;b.connect(f).connect(v);b.start(n,Math.random()*.4,d[2])}}
@@ -258,7 +266,7 @@ let noise=null;addEventListener('pointerdown',()=>{if(ac)return;try{ac=new Audio
 // ---------- obrázky z 3D vykreslení ----------
 const IMG={},box=(c,x,y,w,h,f,r=2)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},circ=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,PI2);c.fill()};
 const loadAll=()=>Promise.all(Object.entries(ASSETS).map(([k,u])=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{IMG[k]=i;ok()};i.onerror=()=>no(Error(k));i.src=u})));
-const cell=k=>k==='letoun'?28:k==='raft'?32:k==='plachta'?84:Math.floor(FOES[k].L*1.35+14);
+const cell=k=>k==='letoun'||k==='dron'?28:k==='raft'?32:k==='plachta'?84:Math.floor(FOES[k].L*1.35+14);
 const tint={};function tinted(k,col,sc){const id=k+col;if(tint[id])return tint[id];const i=IMG['s_'+k],m=document.createElement('canvas');m.width=i.width*sc;m.height=i.height*sc;const c=m.getContext('2d');c.drawImage(i,0,0,m.width,m.height);c.globalCompositeOperation='source-atop';c.fillStyle=col;c.fillRect(0,0,m.width,m.height);return tint[id]=m}
 // Snímek nejbližšího úhlu, zbytek se dotočí, takže světlo i stíny zůstávají správně.
 function frameAt(c,im,a,n,cols,row,size){const st=PI2/n,q=((a%PI2)+PI2)%PI2,f=Math.round(q/st),w=im.width/cols,i=f%n;c.rotate(q-f*st);c.drawImage(im,i%cols*w,(row+(i/cols|0))*w,w,w,-size/2,-size/2,size,size)}
@@ -364,8 +372,10 @@ function draw(){
  for(const t of S.towers){const p=S.men.reduce((a,m)=>m.tg===t?Math.max(a,m.plant):a,0)/TD.CREW.plant;if(p>0){g.strokeStyle='#e4402f';g.lineWidth=4;g.beginPath();g.arc(t.x,t.y,27,-Math.PI/2,-Math.PI/2+PI2*p);g.stroke()}}
  // při stavbě nebo výběru kulometu ukaž, co kryje
  {const c=pick==='kulomet'&&mouse?{x:mouse.x,y:mouse.y,r:TOWERS.kulomet.range[0]}:sel&&sel.k==='kulomet'&&!TD.dead(sel)?{x:sel.x,y:sel.y,r:TOWERS.kulomet.range[sel.l]}:null;if(c)for(const t of S.towers){const ok=Math.hypot(t.x-c.x,t.y-c.y)<=c.r||TD.guarded(S,t);g.strokeStyle=ok?'#7fe08a':'#ff6a55';g.lineWidth=3;if(!ok)g.setLineDash([7,6]);g.beginPath();g.arc(t.x,t.y,25,0,PI2);g.stroke();g.setLineDash([])}}
- for(const s of S.shots){if(s.k==='delo'){circ(g,s.x,s.y,4,'#1b2427');circ(g,s.x-1,s.y-1,1.6,'#ffd9a0')}else{const h=Math.sin(s.u*Math.PI)*(s.k==='mozdir'?90:34);g.fillStyle='#0a2a2455';g.beginPath();g.ellipse(s.x,s.y,6,3.5,0,0,PI2);g.fill();circ(g,s.x,s.y-h,s.k==='mozdir'?6:5,s.k==='mozdir'?'#1b2427':'#e08a2e');circ(g,s.x-1.5,s.y-h-1.5,2,'#ffffffaa')}}
+ for(const s of S.shots){if(s.k==='dron')continue;if(s.k==='delo'){circ(g,s.x,s.y,4,'#1b2427');circ(g,s.x-1,s.y-1,1.6,'#ffd9a0')}else{const h=Math.sin(s.u*Math.PI)*(s.k==='mozdir'?90:34);g.fillStyle='#0a2a2455';g.beginPath();g.ellipse(s.x,s.y,6,3.5,0,0,PI2);g.fill();circ(g,s.x,s.y-h,s.k==='mozdir'?6:5,s.k==='mozdir'?'#1b2427':'#e08a2e');circ(g,s.x-1.5,s.y-h-1.5,2,'#ffffffaa')}}
  for(const b of S.bombs){const z=b.z*(1-b.u*b.u);g.fillStyle='#0008';g.beginPath();g.ellipse(b.x+z*.8,b.y-z*.3,3,1.8,0,0,PI2);g.fill();circ(g,b.x,b.y-z*.47,3,'#15191b');circ(g,b.x-.8,b.y-z*.47-.8,1.1,'#7d8688')}
+ const dr=S.shots.filter(q=>q.k==='dron');for(const p of dr){g.save();g.globalAlpha=.34;g.translate(p.x+p.z*.85,p.y-p.z*.33);g.scale(1.3,1.3);ship(g,'dron',p.a,tinted('dron','#000',.5));g.restore()}
+ for(const p of dr){g.save();g.translate(p.x,p.y-p.z*.47);g.scale(1.3,1.3);ship(g,'dron',p.a);g.restore()}
  for(const p of S.air){g.save();g.globalAlpha=.34;g.translate(p.x+p.z*.85,p.y-p.z*.33);ship(g,'letoun',p.a,tinted('letoun','#000',.5));g.restore()}
  for(const p of S.air){g.save();g.translate(p.x,p.y-p.z*.47);ship(g,'letoun',p.a);g.restore();if(p.hp<p.max){box(g,p.x-9,p.y-p.z*.47-15,18,4,'#06181ccc',1.5);box(g,p.x-8,p.y-p.z*.47-14,16*Math.max(0,p.hp/p.max),2,'#ff9a6a',1)}}
  for(const f of fx){const u=f.t/f.T,q=1-u;
@@ -382,9 +392,8 @@ const add=(k,o,T)=>fx.length<400&&fx.push({k,t:0,T,...o});
 const boom=(x,y,r,T,w)=>add('boom',{x,y,r,w},T);
 const puff=(x,y,vx,vy,r,o,T)=>add('smoke',{x,y,vx,vy,r,o,v:4+(Math.random()*4|0),rot:Math.random()*6},T);
 function events(){for(const v of S.ev){const e=v.e,t=v.t;
- if(v.k==='fire'){t.ft=time;snd(t.k);if(t.k==='mraz')add('frost',{x:t.x,y:t.y,r:TOWERS.mraz.range[t.l]},.7);else if(t.k!=='rail'){const D=t.k==='kulomet'?19:27,mx=t.x+Math.cos(t.a)*D,my=t.y+Math.sin(t.a)*D-4;add('boom',{x:mx,y:my,r:t.k==='kulomet'?4:9},t.k==='kulomet'?.07:.28);if(t.k!=='kulomet')puff(mx,my,Math.cos(t.a)*20,Math.sin(t.a)*20-10,8,.55,.9)}}
+ if(v.k==='fire'){t.ft=time;snd(t.k);if(t.k==='mraz')add('frost',{x:t.x,y:t.y,r:TOWERS.mraz.range[t.l]},.7);else{const D=t.k==='kulomet'?19:27,mx=t.x+Math.cos(t.a)*D,my=t.y+Math.sin(t.a)*D-4;add('boom',{x:mx,y:my,r:t.k==='kulomet'?4:9},t.k==='kulomet'?.07:.28);if(t.k!=='kulomet')puff(mx,my,Math.cos(t.a)*20,Math.sin(t.a)*20-10,8,.55,.9)}}
  if(v.k==='trace')add('line',{x:t.x+Math.cos(t.a)*24,y:t.y+Math.sin(t.a)*24,x1:v.x+(Math.random()-.5)*8,y1:v.y+(Math.random()-.5)*8,c:'#ffeb9c',w:2},.07);
- if(v.k==='beam')add('line',{x:t.x+Math.cos(t.a)*30,y:t.y+Math.sin(t.a)*30,x1:v.x,y1:v.y,c:'#48e0e8',w:10},.35);
  if(v.k==='hit')add('boom',{x:v.x,y:v.y,r:13},.4);
  if(v.k==='boom'){snd('boom');add('boom',{x:v.x,y:v.y,r:v.r,w:v.water},.8)}
  if(v.k==='hurt'){snd('leak');stale=true}
@@ -505,21 +514,21 @@ const HELP={
  korveta:'První loď s lehkým pancířem. Slabé střely na ni působí méně, hodí se vylepšená děla.',
  ponorka:'Pod hladinou ji zasáhnou jen hlubinné pumy. Mrazicí věž od 3. úrovně ji donutí vynořit se, pak na ni mohou střílet i ostatní zbraně.',
  oprav:'Sama neútočí, ale průběžně opravuje lodě kolem sebe. Znič ji jako jednu z prvních.',
- obrnenec:'Pomalá loď se silným pancířem. Kulomet na ni téměř nestačí, použij moždíř, railgun nebo vylepšená děla.',
+ obrnenec:'Pomalá loď se silným pancířem. Kulomet na ni téměř nestačí, použij moždíř, odpalovač dronů nebo vylepšená děla.',
  torpedo:'Rychlá a zároveň obrněná loď. Pomůže ji zpomalit mrazicí věží.',
  atom:'Velká obrněná ponorka. Potřebuješ na ni několik vylepšených hlubinných pum.',
  letadlo:'Obří loď, která hned po připlutí začne vysílat letadla. Čím dřív ji potopíš, tím méně jich vzlétne.',
- letoun:'Startuje z letadlové lodě a shazuje bomby na tvoje zbraně, hlavně na ty, které nekryje kulomet. Zbraň bez zdraví přestane střílet, dokud ji neopravíš. Letadla sestřelí kulomet a railgun, dělo jen s polovičním účinkem.',
+ letoun:'Startuje z letadlové lodě a shazuje bomby na tvoje zbraně, hlavně na ty, které nekryje kulomet. Zbraň bez zdraví přestane střílet, dokud ji neopravíš. Nejlépe je sestřelí kulomet, dělo jen s polovičním účinkem.',
  sabot:'Velmi rychlá loď. Zastaví u břehu poblíž některé zbraně a vysadí člun se záškodníky.',
  zaskodnik:'Tři záškodníci ze sabotážní lodě položí k vybrané zbrani nálož a natrvalo ji zničí. Zastaví je jedině kulomet, proto ať jeho dosah kryje i ostatní zbraně.',
- bitva:'Nejtěžší loď s nejsilnějším pancířem. Mráz na ni působí jen napůl. Soustřeď na ni railguny a moždíře.'},
+ bitva:'Nejtěžší loď s nejsilnějším pancířem. Mráz na ni působí jen napůl. Soustřeď na ni odpalovače dronů a moždíře.'},
 HELPT={
  delo:'Základní zbraň na všechny lodě na hladině. Na ponorky pod hladinou nestřílí a letadlům ubírá jen polovinu.',
  kulomet:'Střílí velmi rychle na krátkou vzdálenost. Je nejlepší proti letadlům a jako jediný zastaví záškodníky, a to u všech zbraní ve svém dosahu. Na silný pancíř je slabý.',
  mraz:'Zpomaluje všechna plavidla v dosahu, aby na ně ostatní zbraně střílely déle. Od 3. úrovně donutí ponorky vynořit se.',
  pumy:'Ničí jen ponorky, i pod hladinou. Lodě na hladině nezasáhne, proto ji stav, až když se ponorky blíží.',
  mozdir:'Střílí daleko a výbuch zasáhne více lodí najednou. Na cíle těsně u sebe nedosáhne.',
- rail:'Nejdražší a nejsilnější zbraň. Prostřelí celou řadu lodí i letadla a pancíř ignoruje.'};
+ dron:'Nejdražší a nejsilnější zbraň s velkým dosahem. Dron letí za lodí, udeří shora a pancíř ignoruje. Když jeho cíl zmizí, najde si jiný. Na letadla a ponorky pod hladinou neútočí.'};
 let gdone=null,gpause=false;
 function guide(ok,back,done){const first={};for(let w=TD.LAST;w;w--)for(const q of TD.waveDef(w))first[q[0]]=w;first.letoun=first.letadlo;first.zaskodnik=first.sabot;
  const D=$('guide');gdone=done;gpause=paused;paused=true;$('gok').textContent=ok;$('gno').hidden=!back;
