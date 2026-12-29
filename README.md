@@ -11,6 +11,8 @@ Hraj na https://petrdoecz.github.io/Posledni-pruplav/, nebo stáhni `index.html`
 - šest zbraní po čtyřech úrovních: dělo, kulomet, mrazicí věž, hlubinné pumy, moždíř a odpalovač dronů
 - hodnost amerického námořnictva na konci hry a denní TOP 10
 - ponorky, letadlová loď s bombardéry a sabotážní loď se záškodníky
+- lodě s děly (torpédoborec, obrněnec, bitevní loď) střílí zpět, hlavně na mrazicí věže
+- čeština, angličtina a němčina, přepínají se v horní liště
 
 ## Ovládání
 Myš, klávesy 1 až 6 (výběr zbraně), mezerník (další vlna hned), U (vylepšit), R (opravit), P (pauza), Esc (zrušit výběr).
