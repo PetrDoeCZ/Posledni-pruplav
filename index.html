@@ -15,7 +15,7 @@ button{color:var(--ink);background:var(--up);border:0;border-radius:6px;min-heig
 button:hover:not(:disabled){background:#24747d}button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .main{background:var(--red)!important;font-size:21px;min-height:52px}.main:hover:not(:disabled){background:#f2553f!important}#go.cd{background:#24757d!important;font-variant-numeric:tabular-nums}#go.cd:hover{background:#2f8a93!important}
-#foot{position:sticky;bottom:-10px;margin:0 -12px -10px;padding:8px 12px 10px;background:var(--panel);display:grid;gap:8px}#fixall:not(:disabled){background:var(--gold);color:#0c3a40}#fixall:hover:not(:disabled){background:#ffe08a}
+#foot{position:sticky;bottom:-10px;margin:0 -12px -10px;padding:8px 12px 10px;background:var(--panel);display:grid;gap:8px}#autofix{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}#autofix i{flex:none;width:44px;height:24px;border-radius:12px;background:#0a3036;position:relative;transition:background .15s}#autofix i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:transform .15s}#autofix[aria-checked=true] i{background:#7fe08a}#autofix[aria-checked=true] i::after{transform:translateX(20px);background:#0c3a40}#fixall:not(:disabled){background:var(--gold);color:#0c3a40}#fixall:hover:not(:disabled){background:#ffe08a}
 #app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:8px 16px;background:var(--panel)}
 h1{font-size:28px}
@@ -54,14 +54,14 @@ html[lang=de] #shop span{font-size:14px;letter-spacing:-.02em}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:18px 28px}.gi{display:grid;grid-template-columns:126px 1fr;gap:14px;align-items:start}.gi canvas{width:126px;height:72px;background:#175663;border-radius:6px}.gi b{font-size:21px}.gi p{font-size:15.5px;line-height:1.35;margin:3px 0 5px}.gi small{display:block;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.gi .cost,.foe .cost{color:#ffab9c;font-weight:600}.gi .buy{color:var(--gold);font-weight:600}
 @media(max-width:899px){html,body{height:auto}#app{height:auto;display:block}#stage{aspect-ratio:16/9}#stage.ov{aspect-ratio:auto;min-height:56vw}#ov{position:relative;grid-area:1/1;place-self:stretch}h1{font-size:23px}header{gap:4px 16px}#ctl{margin-left:0}aside{overflow:visible}#shop{grid-template-columns:repeat(3,1fr)}#foot{order:-1;position:static}}
 @media(max-width:560px){#shop{grid-template-columns:1fr 1fr}#diff{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#toast,#autofix i,#autofix i::after{transition:none}}
 </style></head><body>
 <div id="app">
 <header><h1>Strait of Hormuz</h1>
 <div class="stat"><b id="lives">20</b><span data-t="livesW">životů</span></div><div class="stat"><b id="money">0</b><span data-t="coinsW">mincí</span></div><div class="stat"><span data-t="waveW">vlna</span><b id="wave">0</b></div>
 <div id="ctl"><div id="lang"></div><button id="pause">Pauza</button><button id="snd">Zvuk zapnutý</button><button id="full" data-t="full">Celá obrazovka</button><button id="best">TOP 10</button><button id="help" data-t="help">Nápověda</button><button id="menu" data-t="newGame">Nová hra</button></div></header>
 <main id="stage"><div id="world"><canvas id="gl"></canvas><canvas id="cv" aria-label="Herní mapa: průplav, kterým lodě proplouvají z moře na moře"></canvas></div><div id="ov" hidden><div id="card"></div></div><div id="toast" role="status"></div></main>
-<aside><div id="shop"></div><div id="info"></div><div id="foot"><button id="fixall" disabled></button><button id="go" class="main">Spustit vlnu</button></div></aside>
+<aside><div id="shop"></div><div id="info"></div><div id="foot"><button id="autofix" role="switch" aria-checked="false"><span data-t="autoFix">Automatické opravy</span><i></i></button><button id="fixall" disabled></button><button id="go" class="main">Spustit vlnu</button></div></aside>
 </div>
 <dialog id="guide" aria-labelledby="gh"><div id="gb"></div><div id="gf"><button id="gno" data-t="back">Zpět</button><button id="gok" class="main">Začít hru</button></div></dialog>
 <dialog id="top" aria-labelledby="th"><h2 id="th">TOP 10 dne</h2><div id="topb"></div><button id="topx" data-t="close">Zavřít</button></dialog>
@@ -275,7 +275,7 @@ cs:{lang:'Česky',loc:'cs-CZ',dec:',',pct:' %',
  dmg:'Poškození',rate:'Výstřely za s',range:'Dosah',splash:'Výbuch',slow:'Zpomalení',modes:['první v řadě','nejsilnější','nejbližší','letadla'],
  lifeCost:n=>`Proplutí ti vezme ${n} ${n===1?'život':n<5?'životy':'životů'}`,
  level:(n,l)=>`${n}, úroveň ${l}`,deadTxt:'Zbraň je vyřazená a nestřílí, dokud ji neopravíš.',health:'Zdraví',covered:'Kryje kulomet',yes:'ano',no:'ne',
- upgrade:c=>`Vylepšit za ${c}`,maxLevel:'Nejvyšší úroveň',aim:m=>`Cíl: ${m}`,sell:c=>`Prodat za ${c}`,fix:c=>`Opravit za ${c}`,fixAll:c=>`Opravit všechny zbraně za ${c}`,fixSome:c=>`Opravit, na co stačí mince (vše za ${c})`,fixNone:'Všechny zbraně jsou v pořádku',
+ upgrade:c=>`Vylepšit za ${c}`,maxLevel:'Nejvyšší úroveň',aim:m=>`Cíl: ${m}`,sell:c=>`Prodat za ${c}`,fix:c=>`Opravit za ${c}`,fixAll:c=>`Opravit všechny zbraně za ${c}`,fixSome:c=>`Opravit, na co stačí mince (vše za ${c})`,fixNone:'Všechny zbraně jsou v pořádku',autoFix:'Automatické opravy',autoFixTip:'Vyřazené zbraně se opraví hned, ostatní po vlně. Platí se mincemi.',downAuto:n=>`${n}: vyřazeno z boje, automaticky se opravuje.`,
  placeTip:'Klikni na pevninu poblíž vody. Shift postaví víc kusů, Esc zruší výběr.',coming:(run,w)=>`${run?'Připlouvá':'Připluje'} ve vlně ${w}`,menLeft:'Na břehu zbývají záškodníci.',
  coins:n=>`${n} mincí`,fromWave:w=>`od vlny ${w}`,goComing:w=>`Vlna ${w} připlouvá`,goNow:(w,b)=>`Vlna ${w} hned, +${b}`,goNext:(w,s)=>`Další vlna ${w} za ${s}`,goStart:w=>`Spustit vlnu ${w}`,goTip:'Kliknutím ji spustíš hned',
  otherRandom:'Jiný náhodný',random:'Náhodný',original:'Původní',canalNo:n=>`Průplav č. ${n}`,canalOrig:'Původní průplav',mini:'Náhled průplavu',
@@ -292,7 +292,7 @@ cs:{lang:'Česky',loc:'cs-CZ',dec:',',pct:' %',
  ships:'Lodě, ponorky a letadla',noLife:'Životy nebere, ohrožuje tvoje zbraně',firstIn:w=>`Poprvé ve vlně ${w}`,foeStats:(h,a,v)=>`, výdrž ${h}, pancíř ${a||'žádný'}, rychlost ${v}`,
  hpNote:'Výdrž je základní hodnota. S každou vlnou roste a mění se i podle obtížnosti.',weapons:'Tvoje zbraně',weaponStats:(w,r,h)=>`${w>1?`Od vlny ${w}`:'Od začátku'}, dosah ${r}, zdraví ${h}`,
  howRank:'Na konci dostaneš hodnost amerického námořnictva podle bodů. Za každé potopené plavidlo je 1 bod, na Střední 1,5 a na Bouři 2. Deset nejlepších výsledků dne se může zapsat do TOP 10.',
- howBuild:'Klikni na postavenou zbraň a můžeš ji vylepšit až na 4. úroveň, opravit nebo prodat. Další vlna připluje 5 vteřin po odražení předchozí. Stavět můžeš i během pauzy.',
+ howBuild:'Klikni na postavenou zbraň a můžeš ji vylepšit až na 4. úroveň, opravit nebo prodat. Se zapnutými automatickými opravami se vyřazené zbraně opraví hned a ostatní po vlně, dokud máš mince. Další vlna připluje 5 vteřin po odražení předchozí. Stavět můžeš i během pauzy.',
  toGame:'Zpět do hry',poor:'Na tuhle věž zatím nemáš dost mincí.',noPlace:'Tady stavět nejde. Zkus volné místo na pevnině.',noFull:'Celou obrazovku tady prohlížeč nepovolil.',
  loading:'Načítám krajinu',loadingTxt:'Chvilku to potrvá.',failed:'Obrázky se nenačetly',failedTxt:'Zkus stránku otevřít znovu.',
  helpFoes:{
@@ -326,7 +326,7 @@ en:{lang:'English',loc:'en-US',dec:'.',pct:'%',
  dmg:'Damage',rate:'Shots per s',range:'Range',splash:'Blast',slow:'Slowdown',modes:['first in line','strongest','nearest','aircraft'],
  lifeCost:n=>`Costs you ${n} ${n===1?'life':'lives'} if it gets through`,
  level:(n,l)=>`${n}, level ${l}`,deadTxt:'This weapon is knocked out and won’t fire until you repair it.',health:'Health',covered:'Machine gun cover',yes:'yes',no:'no',
- upgrade:c=>`Upgrade for ${c}`,maxLevel:'Highest level',aim:m=>`Target: ${m}`,sell:c=>`Sell for ${c}`,fix:c=>`Repair for ${c}`,fixAll:c=>`Repair all weapons for ${c}`,fixSome:c=>`Repair what you can (all: ${c})`,fixNone:'All weapons are in good shape',
+ upgrade:c=>`Upgrade for ${c}`,maxLevel:'Highest level',aim:m=>`Target: ${m}`,sell:c=>`Sell for ${c}`,fix:c=>`Repair for ${c}`,fixAll:c=>`Repair all weapons for ${c}`,fixSome:c=>`Repair what you can (all: ${c})`,fixNone:'All weapons are in good shape',autoFix:'Automatic repairs',autoFixTip:'Knocked-out weapons are repaired at once, the rest after the wave. Repairs cost coins.',downAuto:n=>`${n}: knocked out, being repaired automatically.`,
  placeTip:'Click on land near the water. Hold Shift to build several, press Esc to cancel.',coming:(run,w)=>run?`Arriving in wave ${w}`:`Coming in wave ${w}`,menLeft:'There are still saboteurs ashore.',
  coins:n=>`${n} coins`,fromWave:w=>`from wave ${w}`,goComing:w=>`Wave ${w} is arriving`,goNow:(w,b)=>`Wave ${w} now, +${b}`,goNext:(w,s)=>`Next wave ${w} in ${s}`,goStart:w=>`Start wave ${w}`,goTip:'Click to start it now',
  otherRandom:'Another random',random:'Random',original:'Original',canalNo:n=>`Canal no. ${n}`,canalOrig:'Original canal',mini:'Canal preview',
@@ -343,7 +343,7 @@ en:{lang:'English',loc:'en-US',dec:'.',pct:'%',
  ships:'Ships, submarines and aircraft',noLife:'Costs no lives, but threatens your weapons',firstIn:w=>`First seen in wave ${w}`,foeStats:(h,a,v)=>`, toughness ${h}, armour ${a||'none'}, speed ${v}`,
  hpNote:'Toughness is the base value. It grows with every wave and also depends on the difficulty.',weapons:'Your weapons',weaponStats:(w,r,h)=>`${w>1?`From wave ${w}`:'From the start'}, range ${r}, health ${h}`,
  howRank:'At the end you get a US Navy rank based on your points. Every vessel sunk is worth 1 point, 1.5 on Medium and 2 on Storm. The ten best results of the day can enter the TOP 10.',
- howBuild:'Click a weapon you have built to upgrade it up to level 4, repair it or sell it. The next wave arrives 5 seconds after you beat the previous one. You can also build while the game is paused.',
+ howBuild:'Click a weapon you have built to upgrade it up to level 4, repair it or sell it. With automatic repairs on, knocked-out weapons are repaired at once and the rest after the wave, as long as you have coins. The next wave arrives 5 seconds after you beat the previous one. You can also build while the game is paused.',
  toGame:'Back to game',poor:'You don’t have enough coins for this tower yet.',noPlace:'You can’t build here. Try a free spot on land.',noFull:'The browser did not allow full screen here.',
  loading:'Loading the landscape',loadingTxt:'This will take a moment.',failed:'The images did not load',failedTxt:'Try opening the page again.',
  diff:{lehka:'Calm',stredni:'Medium',tezka:'Storm'},
@@ -399,7 +399,7 @@ de:{lang:'Deutsch',loc:'de-DE',dec:',',pct:' %',
  dmg:'Schaden',rate:'Schüsse pro s',range:'Reichweite',splash:'Explosion',slow:'Verlangsamung',modes:['das vorderste','das stärkste','das nächste','Flugzeuge'],
  lifeCost:n=>`Kostet dich ${n} Leben, wenn es durchkommt`,
  level:(n,l)=>`${n}, Stufe ${l}`,deadTxt:'Diese Waffe ist außer Gefecht und schießt erst wieder, wenn du sie reparierst.',health:'Zustand',covered:'MG-Deckung',yes:'ja',no:'nein',
- upgrade:c=>`Verbessern für ${c}`,maxLevel:'Höchste Stufe',aim:m=>`Ziel: ${m}`,sell:c=>`Verkaufen für ${c}`,fix:c=>`Reparieren für ${c}`,fixAll:c=>`Alle Waffen reparieren für ${c}`,fixSome:c=>`Reparieren, was geht (alles: ${c})`,fixNone:'Alle Waffen sind in Ordnung',
+ upgrade:c=>`Verbessern für ${c}`,maxLevel:'Höchste Stufe',aim:m=>`Ziel: ${m}`,sell:c=>`Verkaufen für ${c}`,fix:c=>`Reparieren für ${c}`,fixAll:c=>`Alle Waffen reparieren für ${c}`,fixSome:c=>`Reparieren, was geht (alles: ${c})`,fixNone:'Alle Waffen sind in Ordnung',autoFix:'Automatische Reparatur',autoFixTip:'Ausgefallene Waffen werden sofort repariert, die übrigen nach der Welle. Das kostet Münzen.',downAuto:n=>`${n}: außer Gefecht, wird automatisch repariert.`,
  placeTip:'Klick auf Land in der Nähe des Wassers. Mit Umschalt baust du mehrere, Esc bricht ab.',coming:(run,w)=>run?`Unterwegs in Welle ${w}`:`Kommt in Welle ${w}`,menLeft:'Am Ufer sind noch Saboteure.',
  coins:n=>`${n} Münzen`,fromWave:w=>`ab Welle ${w}`,goComing:w=>`Welle ${w} kommt`,goNow:(w,b)=>`Welle ${w} sofort, +${b}`,goNext:(w,s)=>`Nächste Welle ${w} in ${s}`,goStart:w=>`Welle ${w} starten`,goTip:'Klick, um sie sofort zu starten',
  otherRandom:'Anderer Zufallskanal',random:'Zufällig',original:'Original',canalNo:n=>`Kanal Nr. ${n}`,canalOrig:'Originalkanal',mini:'Vorschau des Kanals',
@@ -416,7 +416,7 @@ de:{lang:'Deutsch',loc:'de-DE',dec:',',pct:' %',
  ships:'Schiffe, U-Boote und Flugzeuge',noLife:'Kostet keine Leben, bedroht aber deine Waffen',firstIn:w=>`Zuerst in Welle ${w}`,foeStats:(h,a,v)=>`, Stärke ${h}, Panzerung ${a||'keine'}, Tempo ${v}`,
  hpNote:'Die Stärke ist der Grundwert. Sie steigt mit jeder Welle und hängt auch von der Schwierigkeit ab.',weapons:'Deine Waffen',weaponStats:(w,r,h)=>`${w>1?`Ab Welle ${w}`:'Von Anfang an'}, Reichweite ${r}, Zustand ${h}`,
  howRank:'Am Ende bekommst du je nach Punkten einen Dienstgrad der US-Marine. Jedes versenkte Schiff oder U-Boot zählt 1 Punkt, auf Mittel 1,5 und auf Sturm 2. Die zehn besten Ergebnisse des Tages können in die TOP 10 eingetragen werden.',
- howBuild:'Klick auf eine gebaute Waffe, um sie bis Stufe 4 zu verbessern, zu reparieren oder zu verkaufen. Die nächste Welle kommt 5 Sekunden nach der vorigen. Du kannst auch während der Pause bauen.',
+ howBuild:'Klick auf eine gebaute Waffe, um sie bis Stufe 4 zu verbessern, zu reparieren oder zu verkaufen. Mit automatischer Reparatur werden ausgefallene Waffen sofort und die übrigen nach der Welle repariert, solange du Münzen hast. Die nächste Welle kommt 5 Sekunden nach der vorigen. Du kannst auch während der Pause bauen.',
  toGame:'Zurück zum Spiel',poor:'Für diese Waffe hast du noch nicht genug Münzen.',noPlace:'Hier kannst du nicht bauen. Versuche eine freie Stelle an Land.',noFull:'Der Browser hat hier kein Vollbild erlaubt.',
  loading:'Landschaft wird geladen',loadingTxt:'Das dauert einen Moment.',failed:'Die Bilder wurden nicht geladen',failedTxt:'Öffne die Seite noch einmal.',
  diff:{lehka:'Ruhig',stredni:'Mittel',tezka:'Sturm'},
@@ -521,7 +521,7 @@ function setLang(l){lang=l;TR=TEXTS[l];document.documentElement.lang=l;
  cv.setAttribute('aria-label',TR.mapAria);$('snd').textContent=muted?TR.sndOff:TR.sndOn;$('toast').classList.remove('on');
  [...$('shop').children].forEach((b,i)=>{const T=TOWERS[b.dataset.k];b.title=`${T.d} ${TR.key(i+1)}`;b.children[1].textContent=T.n});
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.lang===l);
- if(page)page();else if(playing)info()}
+ $('autofix').title=TR.autoFixTip;if(page)page();else if(playing)info()}
 for(const l of LANGS){const b=document.createElement('button');b.lang=l;b.textContent=TEXTS[l].lang;b.onclick=()=>{ls.set(LKEY,l);setLang(l)};$('lang').append(b)}
 
 // ---------- zvuk ----------
@@ -670,7 +670,7 @@ function events(){for(const v of S.ev){const e=v.e,t=v.t;
  if(v.k==='salvo'){snd('delo');add('boom',{x:v.x,y:v.y-3,r:8},.28);puff(v.x,v.y-3,Math.cos(v.a)*18,Math.sin(v.a)*18-10,7,.5,.9)}
  if(v.k==='struck'){add('boom',{x:v.x,y:v.y,r:12},.4)}
  if(v.k==='hurt'){snd('leak');stale=true}
- if(v.k==='down'){snd('kill');shake=8;boom(t.x,t.y,30,1);for(let i=0;i<5;i++)puff(t.x,t.y,(Math.random()-.5)*30,-25,14,.7,2);toast(TR.down(TOWERS[t.k].n));stale=true}
+ if(v.k==='down'){snd('kill');shake=8;boom(t.x,t.y,30,1);for(let i=0;i<5;i++)puff(t.x,t.y,(Math.random()-.5)*30,-25,14,.7,2);toast(autoFix&&S.money>=TD.fixCost(t)?TR.downAuto(TOWERS[t.k].n):TR.down(TOWERS[t.k].n));fixT=Math.max(fixT,.8);stale=true}
  if(v.k==='land'){snd('leak');toast(TR.land(TOWERS[t.k].n,TD.guarded(S,t)))}
  if(v.k==='sabo'){snd('kill');shake=12;boom(t.x,t.y,38,1.1);boom(t.x+9,t.y-7,22,.8);for(let i=0;i<7;i++)puff(t.x,t.y,(Math.random()-.5)*40,-30,16,.7,2.4);toast(TR.sabo(TOWERS[t.k].n));if(sel===t)sel=null;forest();stale=true}
  if(v.k==='kill'&&FOES[e.k].man){if(!S.men.some(m=>m.hp>0&&m.tg===e.tg))toast(TR.menKilled);if(e.raft)boom(e.x,e.y,14,.6,1);else puff(e.x,e.y,4,-8,5,.6,.7);add('txt',{x:e.x,y:e.y-12,s:'+'+v.gold,c:'#ffd45e'},.9)}
@@ -711,7 +711,11 @@ let hs='';function hud(){const s=[S.lives,S.money,S.wave,S.q.length,S.run,S.over
  // oprava všeho je vidět pořád, i když je vybraná jedna zbraň
  {const F=$('fixall'),c=playing?S.towers.reduce((a,t)=>a+TD.fixCost(t),0):0;F.disabled=!c||!S.towers.some(t=>TD.fixCost(t)&&TD.fixCost(t)<=S.money);F.textContent=!c?TR.fixNone:S.money>=c?TR.fixAll(c):TR.fixSome(c)}
  $('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?TR.resume:TR.pause}
-function doFix(all){if(!playing)return;let n=0;for(const t of sel&&!all?[sel]:S.towers.slice().sort((a,b)=>TD.dead(b)-TD.dead(a)||TD.fixCost(a)-TD.fixCost(b)))if(TD.fix(S,t))n++;if(n){snd('build');if(!S.run)keep();info()}}
+// Automatické opravy: během vlny hned vyřazené zbraně, po vlně všechno poškozené, dokud stačí mince.
+const FKEY='hormuz-opravy';let autoFix=ls.get(FKEY)===true,fixT=0;const autoUI=()=>{$('autofix').setAttribute('aria-checked',autoFix);$('autofix').title=TR.autoFixTip};
+$('autofix').onclick=()=>{autoFix=!autoFix;ls.set(FKEY,autoFix);fixT=0;autoUI()};autoUI();
+function mend(dt){if(!autoFix||(fixT-=dt)>0)return;fixT=.8;if(S.towers.some(t=>(!S.run||TD.dead(t))&&TD.fixCost(t)&&TD.fixCost(t)<=S.money))doFix(true,S.run)}
+function doFix(all,deadOnly){if(!playing)return;let n=0;for(const t of sel&&!all?[sel]:S.towers.slice().sort((a,b)=>TD.dead(b)-TD.dead(a)||TD.fixCost(a)-TD.fixCost(b)))if((!deadOnly||TD.dead(t))&&TD.fix(S,t))n++;if(n){snd('build');if(!S.run)keep();info()}}
 function doUp(){if(sel&&TD.upgrade(S,sel)){snd('build');if(!S.run)keep();info()}}
 function doSell(){if(sel){TD.sell(S,sel);sel=null;forest();if(!S.run)keep();info()}}
 function go(){if(playing&&TD.startWave(S)){paused=false;wait=0;if(!sel&&!pick)info();hud()}}
@@ -812,7 +816,7 @@ addEventListener('keyup',e=>{if(e.key===' '&&playing&&!$('guide').open&&!$('top'
 
 function fit(){const r=stage.getBoundingClientRect(),w=Math.max(280,Math.min(r.width,innerWidth<900?1e9:r.height*W/H)),d=Math.min(2,devicePixelRatio||1),cw=Math.round(w*d);cv.style.width=w+'px';cv.style.height=w*H/W+'px';if(cv.width!==cw||!wood){cv.width=cw;cv.height=Math.round(cw*H/W);scale=cw/W;glc.width=Math.min(1920,cw);glc.height=Math.round(glc.width*H/W);gl?.viewport(0,0,glc.width,glc.height);forest()}}
 const ro=new ResizeObserver(fit);
-let last=0,acc=0;function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;if(!paused){time+=dt;if(playing){acc+=dt;while(acc>=1/60){acc-=1/60;TD.step(S,1/60)}events();if(playing&&wait>0&&(wait-=dt)<=0){wait=0;go()}wakes(dt);if(!calm)for(const e of S.foes){const F=FOES[e.k];if(F.sub||e.k==='clun'||e.k==='plachta'||S.foes.length>30)continue;if((e.pf=(e.pf||Math.random())-dt)<0){e.pf=.22;const o=-F.L*.12;puff(e.x+Math.cos(e.a)*o,e.y+Math.sin(e.a)*o-7,12,-16,F.B*.22,.2,1.8)}}}for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.T);shake=Math.max(0,shake-dt*30)}
+let last=0,acc=0;function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;if(!paused){time+=dt;if(playing){acc+=dt;while(acc>=1/60){acc-=1/60;TD.step(S,1/60)}events();if(playing)mend(dt);if(playing&&wait>0&&(wait-=dt)<=0){wait=0;go()}wakes(dt);if(!calm)for(const e of S.foes){const F=FOES[e.k];if(F.sub||e.k==='clun'||e.k==='plachta'||S.foes.length>30)continue;if((e.pf=(e.pf||Math.random())-dt)<0){e.pf=.22;const o=-F.L*.12;puff(e.x+Math.cos(e.a)*o,e.y+Math.sin(e.a)*o-7,12,-16,F.B*.22,.2,1.8)}}}for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.T);shake=Math.max(0,shake-dt*30)}
  count();hud();draw();requestAnimationFrame(frame)}
 function boot(d){const s=d&&d.playing&&TD.load(d.save);saved=d&&d.save||null;fit();ro.observe(stage);if(s){start(s)}else menu();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({playing,save:saved}));
